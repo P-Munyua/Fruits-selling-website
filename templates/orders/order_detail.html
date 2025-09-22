@@ -1,0 +1,131 @@
+<!-- templates/orders/order_detail.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Details - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Order Details: {{ order.order_number }}</h4>
+                    <span class="badge badge-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% else %}warning{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <h5>Order Items</h5>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in order.items.all %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>KES {{ item.price }}</td>
+                                <td>KES {{ item.total }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="text-right"><strong>Total:</strong></td>
+                                <td><strong>KES {{ order.total_amount }}</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    
+                    <h5>Delivery Information</h5>
+                    <p>{{ order.delivery_address }}</p>
+                    {% if order.delivery_instructions %}
+                    <p><strong>Instructions:</strong> {{ order.delivery_instructions }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Order Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item {% if order.status != 'pending' %}completed{% endif %}">
+                            <div class="timeline-point"></div>
+                            <div class="timeline-content">
+                                <h6>Order Placed</h6>
+                                <p>{{ order.created_at|date:"M d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                        
+                            <div class="timeline-point"></div>
+                            <div class="timeline-content">
+                                <h6>Order Confirmed</h6>
+                                <p>{% if order.status != 'pending' %}{{ order.created_at|date:"M d, Y H:i" }}{% endif %}</p>
+                            </div>
+                        </div>
+                            <div class="timeline-point"></div>
+                            <div class="timeline-content">
+                                <h6>Processing</h6>
+                            </div>
+                        </div>
+                            <div class="timeline-point"></div>
+                            <div class="timeline-content">
+                                <h6>Shipped</h6>
+                            </div>
+                        </div>
+                            <div class="timeline-point"></div>
+                            <div class="timeline-content">
+                                <h6>Delivered</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-body text-center">
+                    <a href="{% url 'orders:order_history' %}" class="btn btn-secondary">Back to Order History</a>
+                   
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+.timeline-point {
+    position: absolute;
+    left: -30px;
+    top: 5px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #dee2e6;
+}
+.timeline-item.completed .timeline-point {
+    background-color: #28a745;
+}
+.timeline-content {
+    margin-left: 10px;
+}
+</style>
+{% endblock %}

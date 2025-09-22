@@ -1,0 +1,98 @@
+<!-- templates/orders/order_confirmation.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmation - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="mb-0"><i class="icon-check-circle mr-2"></i>Order Confirmed!</h3>
+                </div>
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="icon-check-circle display-1 text-success"></i>
+                    </div>
+                    <h2 class="text-success mb-3">Thank You for Your Order!</h2>
+                    <p class="lead">Your order has been received and is being processed.</p>
+                    
+                    <div class="order-details bg-light p-4 rounded mt-4">
+                        <h5 class="mb-3">Order Details</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Order Number:</strong><br>{{ order.order_number }}</p>
+                                <p><strong>Order Date:</strong><br>{{ order.created_at|date:"F j, Y, g:i a" }}</p>
+                                <p><strong>Payment Method:</strong><br>{{ order.get_payment_method_display }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Total Amount:</strong><br>KES {{ order.total_amount|floatformat:2 }}</p>
+                                <p><strong>Status:</strong><br><span class="badge bg-info">{{ order.get_status_display }}</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>What happens next?</h5>
+                        <div class="row text-center mt-3">
+                            <div class="col-md-4 mb-3">
+                                <div class="bg-light p-3 rounded">
+                                    <i class="icon-truck text-primary display-6 mb-2"></i>
+                                    <h6>Order Processing</h6>
+                                    <p class="small">We're preparing your order for shipment</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="bg-light p-3 rounded">
+                                    <i class="icon-package text-warning display-6 mb-2"></i>
+                                    <h6>Shipping</h6>
+                                    <p class="small">Your order will be shipped within 24 hours</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="bg-light p-3 rounded">
+                                    <i class="icon-home text-success display-6 mb-2"></i>
+                                    <h6>Delivery</h6>
+                                    <p class="small">Expected delivery: 1-2 business days</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'orders:generate_invoice_pdf' order.id %}" class="btn btn-outline-primary mr-2">
+                            <i class="icon-download mr-2"></i>Download Invoice
+                        </a>
+                        <a href="{% url 'products:shop' %}" class="btn btn-primary">
+                            <i class="icon-shopping-bag mr-2"></i>Continue Shopping
+                        </a>
+                    </div>
+                    
+                    <div class="mt-4 text-muted">
+                        <p class="small">A confirmation email has been sent to <strong>{{ order.email }}</strong></p>
+                        <p class="small">Need help? Contact us at <strong>+25406178795</strong> or <strong>info@veggaloreafrica.com</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-header {
+        background-color: #82ae46 !important;
+    }
+    
+    .btn-primary {
+        background-color: #82ae46;
+        border-color: #82ae46;
+    }
+    
+    .btn-primary:hover {
+        background-color: #6d953a;
+        border-color: #6d953a;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,128 @@
+<!-- templates/orders/cart.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="icon-shopping_cart mr-2"></i>Shopping Cart</h4>
+                </div>
+                <div class="card-body">
+                    {% if cart_items %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Price</th>
+                                    <th>Quantity</th>
+                                    <th>Total</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in cart_items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.product.image %}
+                                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="img-thumbnail me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                            {% else %}
+                                            <img src="{% static 'images/placeholder-product.jpg' %}" alt="{{ item.product.name }}" class="img-thumbnail me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ item.product.name }}</h6>
+                                                <small class="text-muted">{{ item.product.category.name }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>KES {{ item.product.price }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <form method="post" action="{% url 'orders:update_cart' item.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="decrease">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">-</button>
+                                            </form>
+                                            <span class="mx-2">{{ item.quantity }}</span>
+                                            <form method="post" action="{% url 'orders:update_cart' item.id %}" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="increase">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary">+</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                    <td>KES {{ item.total_price }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'orders:remove_from_cart' item.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="icon-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="icon-shopping_cart fa-3x text-muted mb-3"></i>
+                        <h4>Your cart is empty</h4>
+                        <p class="text-muted">Start shopping to add items to your cart</p>
+                        <a href="{% url 'products:shop' %}" class="btn btn-primary">Continue Shopping</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            {% if cart_items %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span>KES {{ cart.total_price }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping:</span>
+                        <span>KES 200</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                        <span>Tax:</span>
+                        <span>KES {{ cart.total_price|floatformat:2 }}</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total:</strong>
+                        <strong>KES {{ cart.total_price|add:200|floatformat:2 }}</strong>
+                    </div>
+                    <a href="{% url 'orders:checkout' %}" class="btn btn-primary btn-lg w-100">
+                        Proceed to Checkout
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="card shadow-sm mt-4">
+                <div class="card-body">
+                    <h6>Continue Shopping</h6>
+                    <a href="{% url 'products:shop' %}" class="btn btn-outline-primary w-100">
+                        Back to Shop
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

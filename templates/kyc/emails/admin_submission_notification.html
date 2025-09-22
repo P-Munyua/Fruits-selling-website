@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #f8f9fa; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .button { display: inline-block; padding: 10px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>New KYC Submission</h2>
+        </div>
+        <div class="content">
+            <p>Hello Admin,</p>
+            <p>A new KYC application has been submitted by <strong>{{ kyc.user.username }}</strong> ({{ kyc.user.email }}).</p>
+            
+            <h3>Application Details:</h3>
+            <ul>
+                <li><strong>Business Name:</strong> {{ kyc.business_name }}</li>
+                <li><strong>Business Type:</strong> {{ kyc.get_business_type_display }}</li>
+                <li><strong>Contact Person:</strong> {{ kyc.contact_person_name }}</li>
+                <li><strong>Submitted On:</strong> {{ kyc.submitted_at|date:"M d, Y H:i" }}</li>
+            </ul>
+            
+            <p>Please review this application at your earliest convenience.</p>
+            
+            <a href="{{ admin_url }}" class="button">Review KYC Application</a>
+            
+            <p>Best regards,<br>Veg Galore Africa Team</p>
+        </div>
+    </div>
+</body>
+</html>

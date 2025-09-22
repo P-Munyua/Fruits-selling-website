@@ -1,0 +1,121 @@
+<!-- templates/blog.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Blog - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="hero-wrap hero-bread" style="background-image: url({% static 'images/bg_1.jpg' %});">
+    <div class="container">
+        <div class="row no-gutters slider-text align-items-center justify-content-center">
+            <div class="col-md-9 ftco-animate text-center">
+                <p class="breadcrumbs"><span class="mr-2"><a href="{% url 'home' %}">Home</a></span> <span>Blog</span></p>
+                <h1 class="mb-0 bread">Our Blog</h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="ftco-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 ftco-animate">
+                <div class="row">
+                    <div class="col-md-12 d-flex ftco-animate">
+                        <div class="blog-entry align-self-stretch d-md-flex">
+                            <a href="#" class="block-20" style="background-image: url({% static 'images/image_1.jpg' %});"></a>
+                            <div class="text d-block pl-md-4">
+                                <div class="meta mb-3">
+                                    <div><a href="#">Sept 18, 2025</a></div>
+                                    <div><a href="#">Admin</a></div>
+                                    <div><a href="#" class="meta-chat"><span class="icon-chat"></span> 3</a></div>
+                                </div>
+                                <h3 class="heading"><a href="#">The Benefits of Eating Fresh, Organic Vegetables</a></h3>
+                                <p>Discover why choosing organic vegetables can significantly improve your health and wellbeing while supporting sustainable farming practices.</p>
+                                <p><a href="#" class="btn btn-primary">Read more</a></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 d-flex ftco-animate">
+                        <div class="blog-entry align-self-stretch d-md-flex">
+                            <a href="#" class="block-20" style="background-image: url({% static 'images/image_2.jpg' %});"></a>
+                            <div class="text d-block pl-md-4">
+                                <div class="meta mb-3">
+                                    <div><a href="#">Sept 15, 2025</a></div>
+                                    <div><a href="#">Admin</a></div>
+                                    <div><a href="#" class="meta-chat"><span class="icon-chat"></span> 5</a></div>
+                                </div>
+                                <h3 class="heading"><a href="#">Supporting Local Farmers in Kenya</a></h3>
+                                <p>Learn how Veg Galore Africa is making a difference in local communities by partnering directly with Kenyan farmers and promoting fair trade practices.</p>
+                                <p><a href="#" class="btn btn-primary">Read more</a></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 d-flex ftco-animate">
+                        <div class="blog-entry align-self-stretch d-md-flex">
+                            <a href="#" class="block-20" style="background-image: url({% static 'images/image_3.jpg' %});"></a>
+                            <div class="text d-block pl-md-4">
+                                <div class="meta mb-3">
+                                    <div><a href="#">Sept 10, 2025</a></div>
+                                    <div><a href="#">Admin</a></div>
+                                    <div><a href="#" class="meta-chat"><span class="icon-chat"></span> 8</a></div>
+                                </div>
+                                <h3 class="heading"><a href="#">Seasonal Eating: What's Fresh This Month</a></h3>
+                                <p>Find out which vegetables and fruits are in season this month and get inspired with delicious recipe ideas for your fresh produce.</p>
+                                <p><a href="#" class="btn btn-primary">Read more</a></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 sidebar ftco-animate">
+                <div class="sidebar-box">
+                    <form action="#" class="search-form">
+                        <div class="form-group">
+                            <span class="icon ion-ios-search"></span>
+                            <input type="text" class="form-control" placeholder="Search...">
+                        </div>
+                    </form>
+                </div>
+
+                <div class="sidebar-box ftco-animate">
+                    <h3 class="heading">Categories</h3>
+                    <ul class="categories">
+                        <li><a href="#">Organic Farming <span>(12)</span></a></li>
+                        <li><a href="#">Healthy Recipes <span>(22)</span></a></li>
+                        <li><a href="#">Seasonal Produce <span>(37)</span></a></li>
+                        <li><a href="#">Sustainable Agriculture <span>(42)</span></a></li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-box ftco-animate">
+                    <h3 class="heading">Recent Blog</h3>
+                    <div class="block-21 mb-4 d-flex">
+                        <a class="blog-img mr-4" style="background-image: url({% static 'images/image_1.jpg' %});"></a>
+                        <div class="text">
+                            <h3 class="heading-1"><a href="#">The Benefits of Eating Fresh, Organic Vegetables</a></h3>
+                            <div class="meta">
+                                <div><a href="#"><span class="icon-calendar"></span> Sept 18, 2025</a></div>
+                                <div><a href="#"><span class="icon-person"></span> Admin</a></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="block-21 mb-4 d-flex">
+                        <a class="blog-img mr-4" style="background-image: url({% static 'images/image_2.jpg' %});"></a>
+                        <div class="text">
+                            <h3 class="heading-1"><a href="#">Supporting Local Farmers in Kenya</a></h3>
+                            <div class="meta">
+                                <div><a href="#"><span class="icon-calendar"></span> Sept 15, 2025</a></div>
+                                <div><a href="#"><span class="icon-person"></span> Admin</a></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

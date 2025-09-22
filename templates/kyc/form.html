@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}KYC Verification - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0"><i class="fas fa-id-card me-2"></i>KYC Verification</h3>
+                    <p class="mb-0">Complete your Know Your Customer verification to access all features</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Business Information -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2"><i class="fas fa-building me-2"></i>Business Information</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Business Type *</label>
+                                    {{ form.business_type }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Business Name *</label>
+                                    {{ form.business_name }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Registration Number</label>
+                                    {{ form.registration_number }}
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Business Description</label>
+                                {{ form.business_description }}
+                            </div>
+                        </div>
+
+                        <!-- Location Information -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2"><i class="fas fa-map-marker-alt me-2"></i>Location Information</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">County *</label>
+                                    {{ form.county }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Sub-County *</label>
+                                    {{ form.sub_county }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Ward</label>
+                                    {{ form.ward }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Building</label>
+                                    {{ form.building }}
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Floor</label>
+                                    {{ form.floor }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Information -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2"><i class="fas fa-user-tie me-2"></i>Contact Information</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Contact Person Name *</label>
+                                    {{ form.contact_person_name }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Position *</label>
+                                    {{ form.contact_person_position }}
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Email *</label>
+                                    {{ form.contact_person_email }}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Phone *</label>
+                                    {{ form.contact_person_phone }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Documents -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2"><i class="fas fa-file-alt me-2"></i>Required Documents</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Business Registration Certificate *</label>
+                                    {{ form.business_registration_certificate }}
+                                    <small class="form-text text-muted">PDF, JPG, or PNG (Max 5MB)</small>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">KRA PIN Certificate *</label>
+                                    {{ form.kra_pin_certificate }}
+                                    <small class="form-text text-muted">PDF, JPG, or PNG (Max 5MB)</small>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">ID Document (Optional)</label>
+                                {{ form.id_document }}
+                                <small class="form-text text-muted">PDF, JPG, or PNG (Max 5MB)</small>
+                            </div>
+                        </div>
+
+                        <!-- Payment Terms -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2"><i class="fas fa-credit-card me-2"></i>Payment Terms</h5>
+                            <div class="mb-3">
+                                <label class="form-label">Preferred Payment Terms *</label>
+                                {{ form.payment_terms }}
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>Submit KYC Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,308 @@
+<!-- templates/orders/checkout.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Checkout - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="icon-credit-card mr-2"></i>Checkout</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="checkoutForm">
+                        {% csrf_token %}
+                        
+                        <h5 class="mb-3 border-bottom pb-2">Contact Information</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="firstName" class="form-label">First Name *</label>
+                                    <input type="text" class="form-control" id="firstName" name="first_name" required 
+                                           value="{{ user.first_name|default:'' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="lastName" class="form-label">Last Name *</label>
+                                    <input type="text" class="form-control" id="lastName" name="last_name" required 
+                                           value="{{ user.last_name|default:'' }}">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="email" class="form-label">Email *</label>
+                                    <input type="email" class="form-control" id="email" name="email" required 
+                                           value="{{ user.email|default:'' }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="phone" class="form-label">Phone Number *</label>
+                                    <input type="tel" class="form-control" id="phone" name="phone" required 
+                                           placeholder="+254700000000">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h5 class="mb-3 mt-4 border-bottom pb-2">Shipping Address</h5>
+                        <div class="form-group">
+                            <label for="shippingAddress" class="form-label">Complete Shipping Address *</label>
+                            <textarea class="form-control" id="shippingAddress" name="shipping_address" rows="3" required 
+                                      placeholder="Street address, apartment, floor, city, postal code"></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="sameBillingAddress">
+                                <label class="form-check-label" for="sameBillingAddress">
+                                    Billing address same as shipping address
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group" id="billingAddressGroup" style="display: none;">
+                            <label for="billingAddress" class="form-label">Billing Address</label>
+                            <textarea class="form-control" id="billingAddress" name="billing_address" rows="3" 
+                                      placeholder="Enter your billing address if different from shipping"></textarea>
+                        </div>
+                        
+                        <h5 class="mb-3 mt-4 border-bottom pb-2">Payment Method</h5>
+                        <div class="form-group">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_method" id="mpesa" value="mpesa" checked>
+                                <label class="form-check-label" for="mpesa">
+                                    <i class="icon-mobile mr-2"></i> M-Pesa Mobile Money
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="radio" name="payment_method" id="card" value="card">
+                                <label class="form-check-label" for="card">
+                                    <i class="icon-credit-card mr-2"></i> Credit/Debit Card
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="payment_method" id="cash" value="cash">
+                                <label class="form-check-label" for="cash">
+                                    <i class="icon-money mr-2"></i> Cash on Delivery
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mt-4">
+                            <label for="orderNotes" class="form-label">Order Notes (Optional)</label>
+                            <textarea class="form-control" id="orderNotes" name="notes" rows="2" 
+                                      placeholder="Special instructions for delivery"></textarea>
+                        </div>
+                        
+                        <div class="form-group mt-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="#" data-toggle="modal" data-target="#termsModal">terms and conditions</a> *
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">
+                            <i class="icon-check mr-2"></i> Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in cart_items %}
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <div class="d-flex align-items-center">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" 
+                                 class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                            {% else %}
+                            <img src="{% static 'images/placeholder-product.jpg' %}" alt="{{ item.product.name }}" 
+                                 class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;">
+                            {% endif %}
+                            <div>
+                                <h6 class="mb-0">{{ item.product.name }}</h6>
+                                <small class="text-muted">{{ item.quantity }} × KES {{ item.product.price }}</small>
+                            </div>
+                        </div>
+                        <span class="fw-bold">KES {{ item.total_price }}</span>
+                    </div>
+                    {% endfor %}
+                    
+                    <div class="border-top pt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal:</span>
+                            <span>KES {{ subtotal|floatformat:2 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping:</span>
+                            <span>KES {{ shipping_cost|floatformat:2 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax (14%):</span>
+                            <span>KES {{ tax|floatformat:2 }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 pt-2 border-top">
+                            <strong>Total:</strong>
+                            <strong class="text-success">KES {{ total_amount|floatformat:2 }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h6><i class="icon-info-circle mr-2"></i>Need Help?</h6>
+                    <p class="small text-muted">Contact us for any questions about your order</p>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="icon-phone text-primary me-2"></i>
+                        <span>+25406178795</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="icon-envelope text-primary me-2"></i>
+                        <span>info@veggaloreafrica.com</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="icon-clock text-primary me-2"></i>
+                        <span>24/7 Customer Support</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Terms and Conditions</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <h6>1. Order Acceptance</h6>
+                <p>Your order is subject to acceptance by Veg Galore Africa. We reserve the right to refuse service to anyone for any reason at any time.</p>
+                
+                <h6>2. Pricing and Payment</h6>
+                <p>All prices are in Kenyan Shillings (KES). Payment must be made in full before order processing.</p>
+                
+                <h6>3. Delivery</h6>
+                <p>Delivery within 24-48 hours for Nairobi areas. Outside Nairobi may take 3-5 business days.</p>
+                
+                <h6>4. Returns & Refunds</h6>
+                <p>Fresh produce cannot be returned unless damaged or spoiled upon delivery. Contact us within 24 hours of delivery for issues.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-check-input:checked {
+        background-color: #82ae46;
+        border-color: #82ae46;
+    }
+    
+    .card-header {
+        background-color: #82ae46 !important;
+    }
+    
+    .btn-primary {
+        background-color: #82ae46;
+        border-color: #82ae46;
+    }
+    
+    .btn-primary:hover {
+        background-color: #6d953a;
+        border-color: #6d953a;
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        // Toggle billing address
+        $('#sameBillingAddress').change(function() {
+            if ($(this).is(':checked')) {
+                $('#billingAddressGroup').hide();
+                $('#billingAddress').val('');
+            } else {
+                $('#billingAddressGroup').show();
+            }
+        });
+        
+        // Form validation
+        $('#checkoutForm').submit(function(e) {
+            const phone = $('#phone').val();
+            const address = $('#shippingAddress').val();
+            
+            // Basic phone validation
+            if (!phone.match(/^(\+254|0)[1-9]\d{8}$/)) {
+                e.preventDefault();
+                showToast('Please enter a valid Kenyan phone number', 'error');
+                return false;
+            }
+            
+            // Address validation
+            if (address.trim().length < 10) {
+                e.preventDefault();
+                showToast('Please enter a complete shipping address', 'error');
+                return false;
+            }
+            
+            return true;
+        });
+        
+        // Toast notification function
+        function showToast(message, type = 'success') {
+            // Remove any existing toasts
+            $('.custom-toast').remove();
+            
+            const bgColor = type === 'success' ? '#28a745' : 
+                           type === 'error' ? '#dc3545' : 
+                           type === 'warning' ? '#ffc107' : '#17a2b8';
+            
+            const toast = $(`
+                <div class="custom-toast position-fixed" style="bottom: 20px; right: 20px; z-index: 9999;">
+                    <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+                        <div class="toast-header" style="background-color: ${bgColor}; color: white;">
+                            <strong class="mr-auto">${type.charAt(0).toUpperCase() + type.slice(1)}</strong>
+                            <button type="button" class="ml-2 mb-1 close" data-dismiss="toast" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="toast-body">
+                            ${message}
+                        </div>
+                    </div>
+                </div>
+            `);
+            
+            $('body').append(toast);
+            
+            // Auto remove after 3 seconds
+            setTimeout(function() {
+                toast.remove();
+            }, 3000);
+        }
+    });
+</script>
+{% endblock %}

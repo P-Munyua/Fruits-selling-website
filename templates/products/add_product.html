@@ -1,0 +1,102 @@
+<!-- templates/products/add_product.html -->
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Add Product - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="icon-plus mr-2"></i>Add New Product</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" id="addProductForm">
+                        {% csrf_token %}
+                        
+                        {% for field in form %}
+                        <div class="form-group mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                            <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% for error in field.errors %}
+                            <div class="alert alert-danger mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endfor %}
+                        
+                        <div class="d-flex justify-content-between mt-4">
+                            <a href="{% url 'products:shop' %}" class="btn btn-secondary">
+                                <i class="icon-arrow-left"></i> Back to Shop
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="icon-check"></i> Add Product
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        border-color: #82ae46;
+        box-shadow: 0 0 0 0.2rem rgba(130, 174, 70, 0.25);
+    }
+    
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+        background-color: #82ae46 !important;
+    }
+    
+    .btn-primary {
+        background-color: #82ae46;
+        border-color: #82ae46;
+    }
+    
+    .btn-primary:hover {
+        background-color: #6d953a;
+        border-color: #6d953a;
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        // Preview image before upload
+        $('#id_image').change(function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    $('#imagePreview').remove();
+                    $(`<div id="imagePreview" class="mt-2 text-center">
+                        <img src="${e.target.result}" class="img-thumbnail" style="max-height: 200px;">
+                       </div>`).insertAfter('#id_image');
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        // Form validation
+        $('#addProductForm').submit(function() {
+            const price = parseFloat($('#id_price').val());
+            if (price < 0) {
+                alert('Price cannot be negative');
+                return false;
+            }
+            return true;
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review KYC - {{ kyc_doc.user.username }} - Veg Galore Africa</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .document-preview {
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .document-preview h6 {
+            margin-bottom: 10px;
+        }
+        .document-actions {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    {% include 'kyc/admin/navbar.html' %}
+    
+    <div class="container-fluid py-4">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Review KYC Application</h2>
+                    <div>
+                        <a href="{% url 'kyc:review_list' kyc_doc.status %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5 class="mb-0">Applicant Information</h5>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <span class="badge 
+                                    {% if kyc_doc.status == 'approved' %}bg-success
+                                    {% elif kyc_doc.status == 'rejected' %}bg-danger
+                                    {% elif kyc_doc.status == 'needs_revision' %}bg-warning
+                                    {% else %}bg-secondary{% endif %} fs-6">
+                                    {{ kyc_doc.get_status_display }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <p><strong>Username:</strong> {{ kyc_doc.user.username }}</p>
+                                <p><strong>Email:</strong> {{ kyc_doc.user.email }}</p>
+                                <p><strong>Submitted:</strong> {{ kyc_doc.submitted_at|date:"M d, Y H:i" }}</p>
+                                {% if kyc_doc.reviewed_at %}
+                                <p><strong>Reviewed:</strong> {{ kyc_doc.reviewed_at|date:"M d, Y H:i" }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Business Information -->
+                            <div class="col-md-6 mb-4">
+                                <h5 class="border-bottom pb-2">Business Information</h5>
+                                <p><strong>Business Type:</strong> {{ kyc_doc.get_business_type_display }}</p>
+                                <p><strong>Business Name:</strong> {{ kyc_doc.business_name }}</p>
+                                <p><strong>Registration Number:</strong> {{ kyc_doc.registration_number|default:"Not provided" }}</p>
+                                <p><strong>Description:</strong> {{ kyc_doc.business_description|default:"Not provided" }}</p>
+                            </div>
+
+                            <!-- Location Information -->
+                            <div class="col-md-6 mb-4">
+                                <h5 class="border-bottom pb-2">Location</h5>
+                                <p><strong>County:</strong> {{ kyc_doc.county }}</p>
+                                <p><strong>Sub-County:</strong> {{ kyc_doc.sub_county }}</p>
+                                <p><strong>Ward:</strong> {{ kyc_doc.ward|default:"Not provided" }}</p>
+                                <p><strong>Building/Floor:</strong> {{ kyc_doc.building|default:"Not provided" }} {{ kyc_doc.floor|default:"" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Contact Information -->
+                            <div class="col-md-6 mb-4">
+                                <h5 class="border-bottom pb-2">Contact Person</h5>
+                                <p><strong>Name:</strong> {{ kyc_doc.contact_person_name }}</p>
+                                <p><strong>Email:</strong> {{ kyc_doc.contact_person_email }}</p>
+                                <p><strong>Phone:</strong> {{ kyc_doc.contact_person_phone }}</p>
+                                <p><strong>Position:</strong> {{ kyc_doc.contact_person_position }}</p>
+                            </div>
+
+                            <!-- Payment Terms -->
+                            <div class="col-md-6 mb-4">
+                                <h5 class="border-bottom pb-2">Payment Terms</h5>
+                                <p><strong>Preferred Terms:</strong> {{ kyc_doc.get_payment_terms_display }}</p>
+                            </div>
+                        </div>
+
+                        <!-- Documents Section -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">Documents</h5>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="document-preview">
+                                        <h6>Business Registration Certificate</h6>
+                                        <p class="text-muted small">Uploaded: {{ kyc_doc.submitted_at|date:"M d, Y" }}</p>
+                                        <div class="document-actions">
+                                            <a href="{{ kyc_doc.business_registration_certificate.url }}" 
+                                               target="_blank" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i> View Document
+                                            </a>
+                                            <a href="{{ kyc_doc.business_registration_certificate.url }}" 
+                                               download class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-download"></i> Download
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4 mb-3">
+                                    <div class="document-preview">
+                                        <h6>KRA PIN Certificate</h6>
+                                        <p class="text-muted small">Uploaded: {{ kyc_doc.submitted_at|date:"M d, Y" }}</p>
+                                        <div class="document-actions">
+                                            <a href="{{ kyc_doc.kra_pin_certificate.url }}" 
+                                               target="_blank" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i> View Document
+                                            </a>
+                                            <a href="{{ kyc_doc.kra_pin_certificate.url }}" 
+                                               download class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-download"></i> Download
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                {% if kyc_doc.id_document %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="document-preview">
+                                        <h6>ID Document</h6>
+                                        <p class="text-muted small">Uploaded: {{ kyc_doc.submitted_at|date:"M d, Y" }}</p>
+                                        <div class="document-actions">
+                                            <a href="{{ kyc_doc.id_document.url }}" 
+                                               target="_blank" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i> View Document
+                                            </a>
+                                            <a href="{{ kyc_doc.id_document.url }}" 
+                                               download class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-download"></i> Download
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Review Form -->
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="status" class="form-label"><strong>Update Status</strong></label>
+                                    <select class="form-select" id="status" name="status" required>
+                                        {% for value, label in kyc_doc.STATUS_CHOICES %}
+                                        <option value="{{ value }}" {% if kyc_doc.status == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="review_notes" class="form-label"><strong>Review Notes</strong></label>
+                                <textarea class="form-control" id="review_notes" name="review_notes" rows="4" 
+                                          placeholder="Add notes for the applicant (required for rejection or revision)">{{ kyc_doc.review_notes }}</textarea>
+                                <div class="form-text">These notes will be visible to the applicant and included in the status update email.</div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <a href="{% url 'kyc:review_list' kyc_doc.status %}" class="btn btn-secondary">Cancel</a>
+                                <button type="submit" class="btn btn-primary">Update Status & Notify Applicant</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

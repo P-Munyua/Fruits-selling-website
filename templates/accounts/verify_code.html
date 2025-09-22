@@ -1,0 +1,33 @@
+<!-- templates/accounts/verify_code.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Verify Code - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Enter Verification Code</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="verificationCode">Verification Code</label>
+                            <input type="text" id="verificationCode" name="verificationCode" class="form-control" required placeholder="Enter the code sent to your email/phone">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Verify</button>
+                    </form>
+                    <hr>
+                    <p class="text-center">
+                        Didn't receive the code? <a href="{% url 'accounts:send_verification' %}">Resend code</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+<!-- templates/farmers/registration.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Farmer Registration - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Farmer Registration</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="form-group">
+                            <label for="farm_name">Farm Name *</label>
+                            <input type="text" id="farm_name" name="farm_name" class="form-control" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="location">Location *</label>
+                            <input type="text" id="location" name="location" class="form-control" required placeholder="e.g., Wangige, Kiambu County">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Farm Description</label>
+                            <textarea id="description" name="description" class="form-control" rows="4" placeholder="Tell us about your farm and what you grow"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Business Registration Certificate *</label>
+                            <input type="file" name="brc" class="form-control-file" required accept=".pdf,.jpg,.png">
+                            <small class="form-text text-muted">Upload a scanned copy of your business registration certificate</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label>KRA PIN Certificate *</label>
+                            <input type="file" name="kra" class="form-control-file" required accept=".pdf,.jpg,.png">
+                            <small class="form-text text-muted">Upload a scanned copy of your KRA PIN certificate</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">Submit Registration</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

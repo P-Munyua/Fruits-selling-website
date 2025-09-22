@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background-color: #f8f9fa; padding: 20px; text-align: center; }
+        .content { padding: 20px; }
+        .approved { color: #28a745; }
+        .rejected { color: #dc3545; }
+        .pending { color: #ffc107; }
+        .revision { color: #fd7e14; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2>KYC Application Status Update</h2>
+        </div>
+        <div class="content">
+            <p>Dear {{ user.username }},</p>
+            
+            {% if kyc.status == 'approved' %}
+            <p class="approved"><strong>Great news! Your KYC application has been approved.</strong></p>
+            <p>You now have full access to all features of Veg Galore Africa platform.</p>
+            <p>You can start browsing products, adding them to your cart, and placing orders.</p>
+            
+            {% elif kyc.status == 'rejected' %}
+            <p class="rejected"><strong>We regret to inform you that your KYC application has been rejected.</strong></p>
+            {% if kyc.review_notes %}
+            <p><strong>Reason:</strong> {{ kyc.review_notes }}</p>
+            {% endif %}
+            <p>Please contact our support team if you have any questions.</p>
+            
+            {% elif kyc.status == 'needs_revision' %}
+            <p class="revision"><strong>Your KYC application requires some revisions.</strong></p>
+            {% if kyc.review_notes %}
+            <p><strong>Review Notes:</strong> {{ kyc.review_notes }}</p>
+            {% endif %}
+            <p>Please log in to your account and update your KYC information.</p>
+            
+            {% else %}
+            <p class="pending"><strong>Your KYC application is currently under review.</strong></p>
+            <p>We will notify you once the review process is complete.</p>
+            {% endif %}
+            
+            <p>Best regards,<br>Veg Galore Africa Team</p>
+        </div>
+    </div>
+</body>
+</html>

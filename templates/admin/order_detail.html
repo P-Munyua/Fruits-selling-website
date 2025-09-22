@@ -1,0 +1,206 @@
+<!-- templates/admin/order_detail.html -->
+{% extends 'admin/base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">Order #{{ order.order_number }}</h1>
+                <div>
+                    <a href="{% url 'admin_dashboard:order_management' %}" class="btn btn-secondary">Back to Orders</a>
+                    <a href="{% url 'admin_dashboard:generate_invoice' order.id %}" class="btn btn-primary">Generate Invoice</a>
+                </div>
+            </div>
+
+            <!-- Order Status Alert -->
+            <div class="alert alert-{% if order.status == 'completed' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'pending' %}warning{% else %}info{% endif %}">
+                <strong>Status:</strong> {{ order.get_status_display }}
+                {% if order.tracking_number %}
+                | <strong>Tracking:</strong> {{ order.tracking_number }}
+                {% endif %}
+            </div>
+
+            <div class="row">
+                <!-- Order Details -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Order Information</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Order Number:</th>
+                                    <td>{{ order.order_number }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Order Date:</th>
+                                    <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Customer:</th>
+                                    <td>{{ order.first_name }} {{ order.last_name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ order.email }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Phone:</th>
+                                    <td>{{ order.phone }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Method:</th>
+                                    <td>{{ order.payment_method }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Payment Status:</th>
+                                    <td>
+                                        <span class="badge bg-{% if order.payment_status %}success{% else %}warning{% endif %}">
+                                            {{ order.payment_status|yesno:"Paid,Pending" }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Shipping Address -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Shipping Address</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>{{ order.shipping_address }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Billing Address -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Billing Address</h5>
+                        </div>
+                        <div class="card-body">
+                            <p>{{ order.billing_address }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Items & Totals -->
+                <div class="col-md-6">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Order Items</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Price</th>
+                                            <th>Quantity</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in order.items.all %}
+                                        <tr>
+                                            <td>{{ item.product.name }}</td>
+                                            <td>KSh {{ item.price|floatformat:2 }}</td>
+                                            <td>{{ item.quantity }}</td>
+                                            <td>KSh {{ item.total_price|floatformat:2 }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Totals -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Order Summary</h5>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-sm">
+                                <tr>
+                                    <th>Subtotal:</th>
+                                    <td class="text-end">KSh {{ order.subtotal|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Shipping:</th>
+                                    <td class="text-end">KSh {{ order.shipping_cost|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Tax (14%):</th>
+                                    <td class="text-end">KSh {{ order.tax_amount|floatformat:2 }}</td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <th>Total:</th>
+                                    <td class="text-end">KSh {{ order.total_amount|floatformat:2 }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Status Update Form -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Update Order Status</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" name="status">
+                                        {% for value, label in order.STATUS_CHOICES %}
+                                        <option value="{{ value }}" {% if value == order.status %}selected{% endif %}>
+                                            {{ label }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="tracking_number" class="form-label">Tracking Number</label>
+                                    <input type="text" class="form-control" id="tracking_number" name="tracking_number" value="{{ order.tracking_number|default:'' }}">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="shipping_carrier" class="form-label">Shipping Carrier</label>
+                                    <input type="text" class="form-control" id="shipping_carrier" name="shipping_carrier" value="{{ order.shipping_carrier|default:'' }}">
+                                </div>
+                                
+                                
+                                
+                                <div class="mb-3">
+                                    <label for="admin_notes" class="form-label">Admin Notes</label>
+                                    <textarea class="form-control" id="admin_notes" name="admin_notes" rows="3">{{ order.notes }}</textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Update Order</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Notes -->
+            {% if order.notes %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Customer Notes</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ order.notes }}</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

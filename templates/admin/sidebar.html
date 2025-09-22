@@ -1,0 +1,57 @@
+<!-- templates/kyc/admin/sidebar.html -->
+<div class="text-center mb-4 pt-4">
+    <h4 class="mb-1">KYC Admin</h4>
+    <p class="text-muted small mb-0">Verification Panel</p>
+    <hr class="my-3 border-secondary">
+    <p class="text-muted small">Welcome, {{ user.username }}</p>
+</div>
+
+<nav class="nav flex-column">
+    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'kyc:dashboard' %}">
+        <i class="fas fa-tachometer-alt"></i>
+        <span>KYC Dashboard</span>
+    </a>
+    
+    <a class="nav-link {% if 'review_list' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'kyc:review_list' 'pending' %}">
+        <i class="fas fa-clock"></i>
+        <span>Pending Review</span>
+        {% if pending_count %}
+        <span class="badge-notification">{{ pending_count }}</span>
+        {% endif %}
+    </a>
+    
+    <a class="nav-link" href="{% url 'kyc:review_list' 'needs_revision' %}">
+        <i class="fas fa-edit"></i>
+        <span>Needs Revision</span>
+        {% if needs_revision_count %}
+        <span class="badge-notification">{{ needs_revision_count }}</span>
+        {% endif %}
+    </a>
+    
+    <a class="nav-link" href="{% url 'kyc:review_list' 'approved' %}">
+        <i class="fas fa-check-circle"></i>
+        <span>Approved</span>
+    </a>
+    
+    <a class="nav-link" href="{% url 'kyc:review_list' 'rejected' %}">
+        <i class="fas fa-times-circle"></i>
+        <span>Rejected</span>
+    </a>
+    
+    <div class="dropdown-divider my-3 border-secondary"></div>
+    
+    <a class="nav-link" href="{% url 'admin_dashboard:dashboard' %}">
+        <i class="fas fa-arrow-left"></i>
+        <span>Back to Main Admin</span>
+    </a>
+    
+    <a class="nav-link" href="{% url 'admin:kyc_kycsubmission_changelist' %}">
+        <i class="fas fa-cogs"></i>
+        <span>Django Admin</span>
+    </a>
+    
+    <a class="nav-link" href="{% url 'home' %}">
+        <i class="fas fa-globe"></i>
+        <span>Back to Site</span>
+    </a>
+</nav>
