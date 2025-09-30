@@ -8,8 +8,6 @@ urlpatterns = [
     path('register/', views.register, name='register'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
-    path('send-verification/', views.send_verification, name='send_verification'),
-    path('verify-code/', views.verify_code, name='verify_code'),
     path('profile/', views.profile, name='profile'),
     path('address-book/', views.address_book, name='address_book'),
 

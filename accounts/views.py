@@ -1,12 +1,18 @@
 # accounts/views.py
 from django.shortcuts import render, redirect
 from django.contrib import messages
-from django.contrib.auth import login, authenticate
-from django.contrib.auth.forms import UserCreationForm
-from .forms import CustomUserCreationForm, LoginForm
-from orders.models import Order 
+from django.contrib.auth import login, authenticate, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth import update_session_auth_hash
+from .forms import CustomUserCreationForm, LoginForm, ProfileUpdateForm
+from orders.models import Order
 
 def register(request):
+    if request.user.is_authenticated:
+        messages.info(request, 'You are already logged in.')
+        return redirect('home')
+    
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
@@ -15,66 +21,70 @@ def register(request):
             # Log the user in after registration
             login(request, user)
             
-            messages.success(request, 'Registration successful! Please complete your KYC verification.')
-            return redirect('kyc:submit')  # Redirect to KYC form
+            messages.success(request, f'Welcome {user.username}! Registration successful.')
+            
+            # Redirect based on user type
+            if user.user_type != 'individual':
+                messages.info(request, 'Please complete your KYC verification to access all features.')
+                return redirect('kyc:submit')
+            else:
+                return redirect('home')
+        else:
+            messages.error(request, 'Please correct the errors below.')
     else:
         form = CustomUserCreationForm()
     
-    return render(request, 'accounts/register.html', {'form': form})
+    return render(request, 'accounts/register.html', {
+        'form': form,
+        'title': 'Register - Veg Galore Africa'
+    })
 
 def login_view(request):
+    if request.user.is_authenticated:
+        messages.info(request, 'You are already logged in.')
+        return redirect('home')
+    
     if request.method == 'POST':
         form = LoginForm(request, data=request.POST)
         if form.is_valid():
-            username = form.cleaned_data.get('username')
-            password = form.cleaned_data.get('password')
-            user = authenticate(username=username, password=password)
-            if user is not None:
-                login(request, user)
-                messages.success(request, f'Welcome back, {username}!')
-                return redirect('home')
+            user = form.get_user()
+            login(request, user)
+            
+            # Set a welcome message
+            messages.success(request, f'Welcome back, {user.username}!')
+            
+            # Redirect to next page if specified, otherwise home
+            next_page = request.GET.get('next', 'home')
+            return redirect(next_page)
+        else:
+            messages.error(request, 'Invalid username/email or password.')
     else:
         form = LoginForm()
     
-    return render(request, 'accounts/login.html', {'form': form})
-
-def send_verification(request):
-    # This will handle sending verification codes via email/SMS
-    if request.method == 'POST':
-        email_or_phone = request.POST.get('emailOrPhone')
-        # Implement verification code generation and sending logic
-        messages.success(request, 'Verification code sent!')
-        return render(request, 'accounts/verify_code.html')
-    
-    return redirect('accounts:login')
-
-def verify_code(request):
-    # This will handle verification code validation
-    if request.method == 'POST':
-        verification_code = request.POST.get('verificationCode')
-        # Implement verification logic
-        messages.success(request, 'Verification successful!')
-        return redirect('home')
-    
-    return render(request, 'accounts/verify_code.html')
-
-
-
-from django.contrib.auth import logout
-from django.shortcuts import redirect
+    return render(request, 'accounts/login.html', {
+        'form': form,
+        'title': 'Login - Veg Galore Africa'
+    })
 
 def logout_view(request):
-    logout(request)
+    if request.user.is_authenticated:
+        username = request.user.username
+        logout(request)
+        messages.success(request, f'You have been logged out successfully. Come back soon, {username}!')
     return redirect('home')
-
-
-from django.contrib.auth.decorators import login_required
 
 @login_required
 def profile(request):
     if request.method == 'POST':
-        # Handle profile update logic here
-        pass
+        form = ProfileUpdateForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your profile has been updated successfully!')
+            return redirect('accounts:profile')
+        else:
+            messages.error(request, 'Please correct the errors below.')
+    else:
+        form = ProfileUpdateForm(instance=request.user)
     
     # Get order stats for the user
     orders = Order.objects.filter(user=request.user).order_by('-created_at')[:5]
@@ -83,17 +93,38 @@ def profile(request):
     completed_orders = Order.objects.filter(user=request.user, status='delivered').count()
     
     context = {
+        'form': form,
         'orders': orders,
         'total_orders': total_orders,
         'pending_orders': pending_orders,
         'completed_orders': completed_orders,
+        'title': 'My Profile - Veg Galore Africa'
     }
     return render(request, 'accounts/profile.html', context)
 
-
-from django.contrib.auth.decorators import login_required
+@login_required
+def change_password(request):
+    if request.method == 'POST':
+        form = PasswordChangeForm(request.user, request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)  # Important!
+            messages.success(request, 'Your password was successfully updated!')
+            return redirect('accounts:profile')
+        else:
+            messages.error(request, 'Please correct the errors below.')
+    else:
+        form = PasswordChangeForm(request.user)
+    
+    return render(request, 'accounts/change_password.html', {
+        'form': form,
+        'title': 'Change Password - Veg Galore Africa'
+    })
 
 @login_required
 def address_book(request):
-    # Fetch the user's saved addresses here
-    return render(request, 'accounts/address_book.html')
+    # This would typically fetch from an Address model
+    # For now, we'll just render the template
+    return render(request, 'accounts/address_book.html', {
+        'title': 'Address Book - Veg Galore Africa'
+    })

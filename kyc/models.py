@@ -18,55 +18,72 @@ class KYCDocument(models.Model):
     )
     
     BUSINESS_TYPES = (
-        ('individual', 'Individual'),
-        ('sole_proprietorship', 'Sole Proprietorship'),
-        ('partnership', 'Partnership'),
-        ('limited_company', 'Limited Company'),
-        ('ngo', 'NGO'),
-        ('government', 'Government Institution'),
-        ('school', 'School'),
-        ('hospital', 'Hospital'),
+        ('Hotel', 'Hotel'),
         ('restaurant', 'Restaurant'),
-        ('hotel', 'Hotel'),
-        ('other', 'Other'),
+        ('hospital', 'Hospital'),
+        ('school/Institution', 'School/Institution'),
+        ('ngo/organization', 'NGO/Organization'),
+        ('co_working spaces', 'Co-working Spaces'),
+        ('Vegetable stores/supermarkets', 'Vegetable Stores/Supermarkets'),
+        ('catterers', 'Catterers'),
+        ('cloud kitchen', 'Cloud Kitchen'),
+        ('bakery', 'Bakery'),
+        ('exporters', 'Exporters'),
     )
     
     PAYMENT_TERMS = (
         ('cod', 'Cash on Delivery'),
-        ('7_days', '7 Days Credit'),
-        ('15_days', '15 Days Credit'),
-        ('30_days', '30 Days Credit'),
-        ('60_days', '60 Days Credit'),
+        ('7_days', 'Weekly (7 Days)'),
+        ('14_days', 'Bi-Weekly (14 Days)'),
+        ('30_days', 'Monthly (30 Days)'),
+        ('60_days', '2 Months (60 Days)'),
     )
     
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='kyc_document')
     
-    # Business Information
-    business_type = models.CharField(max_length=50, choices=BUSINESS_TYPES)
-    business_name = models.CharField(max_length=255)
-    registration_number = models.CharField(max_length=100, blank=True)
-    business_description = models.TextField(blank=True)
+    # Institution Information
+    institution_name = models.CharField(max_length=255, verbose_name="Name of Institution")
+    business_type = models.CharField(max_length=50, choices=BUSINESS_TYPES, verbose_name="Type of Institution")
     
     # Location Information
-    county = models.CharField(max_length=100)
-    sub_county = models.CharField(max_length=100)
-    ward = models.CharField(max_length=100, blank=True)
-    building = models.CharField(max_length=100, blank=True)
-    floor = models.CharField(max_length=50, blank=True)
+    main_town = models.CharField(max_length=100, verbose_name="Main Town")
+    sub_town = models.CharField(max_length=100, verbose_name="Sub Town")
+    road = models.CharField(max_length=100, blank=True, verbose_name="Road")
+    building = models.CharField(max_length=100, verbose_name="Building")
+    shop_number = models.CharField(max_length=50, blank=True, verbose_name="Shop Number or Stall Number")
     
-    # Contact Information
-    contact_person_name = models.CharField(max_length=255)
-    contact_person_email = models.EmailField()
-    contact_person_phone = models.CharField(max_length=20)
-    contact_person_position = models.CharField(max_length=100)
+    # Institution Documents
+    business_registration_certificate = models.FileField(
+        upload_to='kyc/documents/brc/', 
+        verbose_name="Business Registration Certificate / CR12"
+    )
+    kra_pin_certificate = models.FileField(
+        upload_to='kyc/documents/kra/', 
+        verbose_name="KRA Pin Certificate"
+    )
     
-    # Documents
-    business_registration_certificate = models.FileField(upload_to='kyc/documents/brc/')
-    kra_pin_certificate = models.FileField(upload_to='kyc/documents/kra/')
-    id_document = models.FileField(upload_to='kyc/documents/id/', blank=True)
+    # Contact Persons
+    # Procurement Manager
+    procurement_manager_name = models.CharField(max_length=255, verbose_name="Procurement Manager Name")
+    procurement_manager_email = models.EmailField(verbose_name="Procurement Manager Email")
+    procurement_manager_phone = models.CharField(max_length=20, verbose_name="Procurement Manager Phone")
+    
+    # Accountant
+    accountant_name = models.CharField(max_length=255, verbose_name="Accountant Name")
+    accountant_email = models.EmailField(verbose_name="Accountant Email")
+    accountant_phone = models.CharField(max_length=20, verbose_name="Accountant Phone")
+    
+    # Owner/Director
+    owner_director_name = models.CharField(max_length=255, verbose_name="Owner/Director Name")
+    owner_director_email = models.EmailField(verbose_name="Owner/Director Email")
     
     # Payment Terms
-    payment_terms = models.CharField(max_length=20, choices=PAYMENT_TERMS, default='cod')
+    payment_terms = models.CharField(
+        max_length=20, 
+        choices=PAYMENT_TERMS, 
+        default='cod',
+        verbose_name="Preferred Payment Terms"
+    )
     
     # Status and metadata
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
@@ -76,16 +93,18 @@ class KYCDocument(models.Model):
     
     class Meta:
         ordering = ['-submitted_at']
+        verbose_name = "KYC Document"
+        verbose_name_plural = "KYC Documents"
     
     def __str__(self):
-        return f"KYC - {self.user.username} ({self.get_status_display()})"
+        return f"KYC - {self.institution_name} ({self.get_status_display()})"
     
     def is_approved(self):
         return self.status == 'approved'
     
     def send_submission_notification(self):
         """Send email notification to admin about new KYC submission"""
-        subject = f"New KYC Submission from {self.user.username}"
+        subject = f"New KYC Submission from {self.institution_name}"
         
         # Build admin URL for the KYC review
         admin_url = settings.SITE_URL + reverse('kyc:review_detail', kwargs={'kyc_id': self.id})
@@ -140,6 +159,4 @@ class KYCDocument(models.Model):
             return self.business_registration_certificate.url
         elif document_type == 'kra' and self.kra_pin_certificate:
             return self.kra_pin_certificate.url
-        elif document_type == 'id' and self.id_document:
-           return self.id_document.url
         return None

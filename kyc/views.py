@@ -2,7 +2,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import JsonResponse, HttpResponseForbidden
+from django.http import JsonResponse, HttpResponseForbidden, HttpResponse, FileResponse
 from django.utils import timezone
 from django.core.mail import send_mail
 from django.conf import settings
@@ -39,6 +39,8 @@ def kyc_submission(request):
             
             messages.success(request, 'KYC submitted successfully! It will be reviewed within 24-48 hours.')
             return redirect('kyc:status')
+        else:
+            messages.error(request, 'Please correct the errors below.')
     else:
         form = KYCForm(instance=kyc_doc)
     
@@ -54,13 +56,6 @@ def kyc_status(request):
     
     return render(request, 'kyc/status.html', {'kyc_doc': kyc_doc})
 
-# Admin views
-# kyc/views.py (add these imports)
-from django.http import HttpResponse, FileResponse
-from django.conf import settings
-import os
-
-# Add this view for document downloading
 @login_required
 def download_document(request, kyc_id, document_type):
     if not request.user.is_staff:
@@ -73,8 +68,6 @@ def download_document(request, kyc_id, document_type):
         document_file = kyc_doc.business_registration_certificate
     elif document_type == 'kra':
         document_file = kyc_doc.kra_pin_certificate
-    elif document_type == 'id':
-        document_file = kyc_doc.id_document
     else:
         messages.error(request, 'Invalid document type.')
         return redirect('kyc:review_detail', kyc_id=kyc_id)
@@ -87,7 +80,6 @@ def download_document(request, kyc_id, document_type):
     response = FileResponse(document_file.open(), as_attachment=True, filename=document_file.name)
     return response
 
-# Update the kyc_dashboard view to include counts for all statuses
 @login_required
 def kyc_dashboard(request):
     if not request.user.is_staff:
@@ -108,7 +100,6 @@ def kyc_dashboard(request):
         'recent_submissions': recent_submissions,
     })
 
-# Update the kyc_review_list view to pass counts for the tabs
 @login_required
 def kyc_review_list(request, status='pending'):
     if not request.user.is_staff:
@@ -169,8 +160,6 @@ def kyc_document_view(request, kyc_id, document_type):
         document_file = kyc_doc.business_registration_certificate
     elif document_type == 'kra':
         document_file = kyc_doc.kra_pin_certificate
-    elif document_type == 'id':
-        document_file = kyc_doc.id_document
     else:
         messages.error(request, 'Invalid document type.')
         return redirect('kyc:review_detail', kyc_id=kyc_id)
@@ -179,11 +168,7 @@ def kyc_document_view(request, kyc_id, document_type):
         messages.error(request, 'Document not found.')
         return redirect('kyc:review_detail', kyc_id=kyc_id)
     
-    # Serve the file (this is a simplified version)
+    # Serve the file
     response = HttpResponse(document_file.read(), content_type='application/pdf')
     response['Content-Disposition'] = f'inline; filename="{document_file.name}"'
     return response
-
-
-
-

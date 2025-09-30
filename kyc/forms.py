@@ -6,26 +6,59 @@ class KYCForm(forms.ModelForm):
     class Meta:
         model = KYCDocument
         fields = [
-            'business_type', 'business_name', 'registration_number', 
-            'business_description', 'county', 'sub_county', 'ward', 
-            'building', 'floor', 'contact_person_name', 'contact_person_email',
-            'contact_person_phone', 'contact_person_position',
-            'business_registration_certificate', 'kra_pin_certificate', 
-            'id_document', 'payment_terms'
+            # Institution Information
+            'institution_name', 'business_type',
+            
+            # Location Information
+            'main_town', 'sub_town', 'road', 'building', 'shop_number',
+            
+            # Institution Documents
+            'business_registration_certificate', 'kra_pin_certificate',
+            
+            # Contact Persons
+            'procurement_manager_name', 'procurement_manager_email', 'procurement_manager_phone',
+            'accountant_name', 'accountant_email', 'accountant_phone',
+            'owner_director_name', 'owner_director_email',
+            
+            # Payment Terms
+            'payment_terms'
         ]
         widgets = {
-            'business_description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'Describe your business activities'}),
-            'registration_number': forms.TextInput(attrs={'placeholder': 'If applicable'}),
-            'ward': forms.TextInput(attrs={'placeholder': 'Optional'}),
-            'building': forms.TextInput(attrs={'placeholder': 'Optional'}),
-            'floor': forms.TextInput(attrs={'placeholder': 'Optional'}),
+            'road': forms.TextInput(attrs={'placeholder': 'Optional'}),
+            'shop_number': forms.TextInput(attrs={'placeholder': 'Optional'}),
+            'procurement_manager_phone': forms.TextInput(attrs={'placeholder': 'e.g., +254712345678'}),
+            'accountant_phone': forms.TextInput(attrs={'placeholder': 'e.g., +254712345678'}),
+        }
+        labels = {
+            'institution_name': 'Name of Institution',
+            'business_type': 'Type of Institution',
+            'shop_number': 'Shop Number or Stall Number',
+            'business_registration_certificate': 'Business Registration Certificate / CR12',
+            'kra_pin_certificate': 'KRA Pin Certificate',
         }
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Add Bootstrap classes to form fields
         for field_name, field in self.fields.items():
-            if field_name not in ['business_registration_certificate', 'kra_pin_certificate', 'id_document']:
+            if field_name not in ['business_registration_certificate', 'kra_pin_certificate']:
                 field.widget.attrs.update({'class': 'form-control'})
             else:
                 field.widget.attrs.update({'class': 'form-control-file'})
+        
+        # Make required fields more explicit
+        self.fields['institution_name'].required = True
+        self.fields['business_type'].required = True
+        self.fields['main_town'].required = True
+        self.fields['sub_town'].required = True
+        self.fields['building'].required = True
+        self.fields['business_registration_certificate'].required = True
+        self.fields['kra_pin_certificate'].required = True
+        self.fields['procurement_manager_name'].required = True
+        self.fields['procurement_manager_email'].required = True
+        self.fields['procurement_manager_phone'].required = True
+        self.fields['accountant_name'].required = True
+        self.fields['accountant_email'].required = True
+        self.fields['accountant_phone'].required = True
+        self.fields['owner_director_name'].required = True
+        self.fields['owner_director_email'].required = True
