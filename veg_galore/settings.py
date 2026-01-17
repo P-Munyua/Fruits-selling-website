@@ -8,7 +8,7 @@ SECRET_KEY = 'your-secret-key-here'  # Change this in production
 
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -62,6 +62,7 @@ TEMPLATES = [
                 'main.context_processors.cart_item_count',
                 'orders.context_processors.cart_item_count',
                 'orders.context_processors.order_status_choices',
+                # 'admin_dashboard.context_processors.admin_counts',
             ],
         },
     },
@@ -125,3 +126,9 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = 'peterkiongera5895@gmail.com.com'
 EMAIL_HOST_PASSWORD = '1234'
 DEFAULT_FROM_EMAIL = 'noreply@yourdomain.com'
+
+
+# Increase file upload limits
+DATA_UPLOAD_MAX_NUMBER_FILES = 1000  # Increase from default 100
+DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50MB increase from default 2.5MB
+FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50MB

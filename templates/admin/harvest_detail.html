@@ -1,0 +1,312 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ harvest.product_name }} - Harvest Details{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">{{ harvest.product_name }} Harvest</h1>
+            <p class="text-muted mb-0">Harvest Details & Management</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'admin_dashboard:harvest_management' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Harvests
+            </a>
+            <a href="{% url 'admin_dashboard:farmer_detail' harvest.farmer.id %}" class="btn btn-outline-primary ms-2">
+                <i class="fas fa-user me-2"></i>View Farmer
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Harvest Information -->
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Harvest Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Product Name:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ harvest.product_name }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Farmer:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            <a href="{% url 'admin_dashboard:farmer_detail' harvest.farmer.id %}" 
+                               class="text-decoration-none">
+                                {{ harvest.farmer.farm_name }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Harvest Date:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ harvest.harvest_date|date:"F d, Y" }}
+                            {% if harvest.is_critical %}
+                            <span class="badge bg-warning ms-2">Critical</span>
+                            {% elif harvest.is_overdue %}
+                            <span class="badge bg-danger ms-2">Overdue</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Expected Volume:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ harvest.expected_volume }} {{ harvest.unit }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Location:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ harvest.location }}
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Status:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            <span class="badge bg-{{ harvest.status }}">
+                                {{ harvest.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if harvest.variety %}
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Variety:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ harvest.variety }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if harvest.quality_notes %}
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Quality Notes:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ harvest.quality_notes }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if harvest.special_instructions %}
+                    <div class="row mb-3">
+                        <div class="col-sm-4">
+                            <strong>Special Instructions:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ harvest.special_instructions }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <strong>Created:</strong>
+                        </div>
+                        <div class="col-sm-8">
+                            {{ harvest.created_at|date:"M d, Y" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Update Form -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Update Status</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="status" class="form-label">Status</label>
+                            <select name="status" id="status" class="form-select" required>
+                                {% for status_value, status_name in harvest.STATUS_CHOICES %}
+                                <option value="{{ status_value }}" 
+                                        {% if harvest.status == status_value %}selected{% endif %}>
+                                    {{ status_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save me-2"></i>Update Status
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Farmer Contact & Actions -->
+        <div class="col-lg-6">
+            <!-- Farmer Contact Card -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Farmer Contact</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="bg-primary rounded-circle d-inline-flex align-items-center justify-content-center" 
+                             style="width: 60px; height: 60px;">
+                            <i class="fas fa-tractor fa-lg text-white"></i>
+                        </div>
+                        <h5 class="mt-3">{{ harvest.farmer.farm_name }}</h5>
+                        <p class="text-muted">{{ harvest.farmer.location }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong><i class="fas fa-user me-2 text-muted"></i>Contact Person:</strong>
+                        <p class="mb-1">{{ harvest.farmer.user.get_full_name|default:harmer.farmer.user.username }}</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong><i class="fas fa-envelope me-2 text-muted"></i>Email:</strong>
+                        <p class="mb-1">{{ harvest.farmer.user.email }}</p>
+                    </div>
+
+                    {% if harvest.farmer.user.phone_number %}
+                    <div class="mb-3">
+                        <strong><i class="fas fa-phone me-2 text-muted"></i>Phone:</strong>
+                        <p class="mb-1">{{ harvest.farmer.user.phone_number }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2">
+                        <a href="mailto:{{ harvest.farmer.user.email }}" class="btn btn-outline-primary">
+                            <i class="fas fa-envelope me-2"></i>Send Email
+                        </a>
+                        {% if harvest.farmer.user.phone_number %}
+                        <a href="tel:{{ harvest.farmer.user.phone_number }}" class="btn btn-outline-success">
+                            <i class="fas fa-phone me-2"></i>Call Farmer
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'admin_dashboard:farmer_products_by_farmer' harvest.farmer.id %}" 
+                           class="btn btn-outline-info">
+                            <i class="fas fa-apple-alt me-2"></i>View Farmer Products
+                        </a>
+                        <a href="{% url 'admin_dashboard:harvest_calendar' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-calendar me-2"></i>View Calendar
+                        </a>
+                        {% if harvest.is_critical or harvest.is_overdue %}
+                        <button class="btn btn-warning">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Urgent Action Required
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Harvest Timeline</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item {% if harvest.status == 'completed' %}completed{% endif %}">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6>Harvest Scheduled</h6>
+                                <small class="text-muted">{{ harvest.created_at|date:"M d, Y" }}</small>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if harvest.status == 'in_progress' or harvest.status == 'completed' %}completed{% endif %}">
+                            <div class="timeline-marker bg-primary"></div>
+                            <div class="timeline-content">
+                                <h6>Harvest Started</h6>
+                                <small class="text-muted">
+                                    {% if harvest.status == 'in_progress' or harvest.status == 'completed' %}
+                                    {{ harvest.updated_at|date:"M d, Y" }}
+                                    {% else %}
+                                    Pending
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="timeline-item {% if harvest.status == 'completed' %}completed{% endif %}">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6>Harvest Completed</h6>
+                                <small class="text-muted">
+                                    {% if harvest.status == 'completed' %}
+                                    {{ harvest.updated_at|date:"M d, Y" }}
+                                    {% else %}
+                                    Expected: {{ harvest.harvest_date|date:"M d, Y" }}
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -30px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #6c757d;
+}
+
+.timeline-item.completed .timeline-marker {
+    background: #28a745;
+}
+
+.timeline-content {
+    padding-bottom: 10px;
+}
+</style>
+{% endblock %}

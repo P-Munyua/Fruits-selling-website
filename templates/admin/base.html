@@ -1,4 +1,3 @@
-<!-- templates/admin/base.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -116,6 +115,16 @@
             margin-left: 10px;
         }
         
+        .badge-warning {
+            background-color: #ffc107;
+            color: #000;
+        }
+        
+        .badge-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        
         .main-content {
             margin-left: var(--sidebar-width);
             flex: 1;
@@ -228,6 +237,68 @@
             border-radius: 20px;
         }
         
+        .harvest-card {
+            border-left: 4px solid #82ae46;
+        }
+        
+        .critical-harvest {
+            border-left: 4px solid #dc3545;
+            background: #fff5f5;
+        }
+        
+        .upcoming-harvest {
+            border-left: 4px solid #ffc107;
+            background: #fffbf0;
+        }
+
+        /* Dropdown Styles */
+        .dropdown-menu {
+            background-color: #2c3136;
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .dropdown-item {
+            color: #adb5bd;
+            padding: 12px 20px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .dropdown-item:hover {
+            color: white;
+            background-color: rgba(130, 174, 70, 0.1);
+            border-left-color: var(--primary-color);
+        }
+
+        .dropdown-toggle::after {
+            transition: transform 0.3s ease;
+        }
+
+        .dropdown-toggle[aria-expanded="true"]::after {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-divider {
+            border-color: rgba(255,255,255,0.1);
+            margin: 8px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 10px;
+        }
+
+        .nav-section-title {
+            color: #6c757d;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 15px 25px 5px;
+            margin-bottom: 0;
+        }
+        
         /* Responsive design */
         @media (max-width: 992px) {
             .sidebar {
@@ -240,7 +311,9 @@
             
             .nav-link span,
             .sidebar-header h4,
-            .sidebar-header p {
+            .sidebar-header p,
+            .nav-section-title,
+            .dropdown-toggle::after {
                 display: none;
             }
             
@@ -252,6 +325,16 @@
             .nav-link i {
                 margin-right: 0;
                 font-size: 1.3rem;
+            }
+
+            .dropdown-menu {
+                position: fixed !important;
+                top: 50% !important;
+                left: 50% !important;
+                transform: translate(-50%, -50%) !important;
+                width: 80vw;
+                max-height: 70vh;
+                overflow-y: auto;
             }
         }
         
@@ -311,48 +394,206 @@
             </div>
 
             <nav class="nav flex-column mt-4">
-                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'admin_dashboard:dashboard' %}">
-                    <i class="fas fa-tachometer-alt"></i>
-                    <span>Dashboard</span>
-                </a>
-                
-                <a class="nav-link {% if request.resolver_match.url_name == 'order_management' %}active{% endif %}" href="{% url 'admin_dashboard:order_management' %}">
-                    <i class="fas fa-shopping-cart"></i>
-                    <span>Order Management</span>
-                    {% if pending_orders_count %}
-                    <span class="badge-notification">{{ pending_orders_count }}</span>
-                    {% endif %}
-                </a>
-                
-                <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'admin_dashboard:reports' %}">
-                    <i class="fas fa-chart-bar"></i>
-                    <span>Reports</span>
-                </a>
-                
-                <a class="nav-link" href="{% url 'products:add_product' %}">
-                    <i class="fas fa-plus-circle"></i>
-                    <span>Add Product</span>
-                </a>
-                
-                <a class="nav-link {% if request.resolver_match.url_name == 'admin_product_management' %}active{% endif %}" href="{% url 'admin_dashboard:admin_product_management' %}">
-                    <i class="fas fa-cube"></i>
-                    <span>Product Management</span>
-                </a>
-                
-                <a class="nav-link" href="{% url 'kyc:dashboard' %}">
-                    <i class="fas fa-shield-alt"></i>
-                    <span>KYC Verification</span>
-                    {% if pending_kyc_count %}
-                    <span class="badge-notification">{{ pending_kyc_count }}</span>
-                    {% endif %}
-                </a>
-                
-                <a class="nav-link" href="{% url 'admin:index' %}">
-                    <i class="fas fa-cogs"></i>
-                    <span>Django Admin</span>
-                </a>
-                
-                <div class="dropdown-divider my-3" style="border-color: rgba(255,255,255,0.1);"></div>
+                <!-- Dashboard -->
+                <div class="nav-section">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'admin_dashboard:dashboard' %}">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+
+                <!-- Farmer Management Section -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Farmer Management</h6>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'farmer_management' %}active{% endif %}" href="{% url 'admin_dashboard:farmer_management' %}">
+                        <i class="fas fa-tractor"></i>
+                        <span>Farmer Management</span>
+                        {% if total_farmers %}
+                        <span class="badge-notification">{{ total_farmers }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    <a class="nav-link {% if request.resolver_match.url_name == 'harvest_management' %}active{% endif %}" href="{% url 'admin_dashboard:harvest_management' %}">
+                        <i class="fas fa-seedling"></i>
+                        <span>Harvest Calendar</span>
+                        {% if upcoming_harvests_count %}
+                        <span class="badge-warning">{{ upcoming_harvests_count }}</span>
+                        {% endif %}
+                        {% if critical_harvests_count %}
+                        <span class="badge-danger">{{ critical_harvests_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+
+                <!-- Product Management Section -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Product Management</h6>
+                    
+                    <!-- Products Dropdown -->
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-cube"></i>
+                            <span>Products</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'products:shop' %}">
+                                <i class="fas fa-store me-2"></i>Shop Products
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'products:product_list' %}">
+                                <i class="fas fa-list me-2"></i>All Products
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'products:add_product' %}">
+                                <i class="fas fa-plus-circle me-2"></i>Add Product
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'products:mass_upload' %}">
+                                <i class="fas fa-upload me-2"></i>Mass Upload
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'products:download_template' %}">
+                                <i class="fas fa-download me-2"></i>Download Template
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'admin:products_product_changelist' %}">
+                                <i class="fas fa-cogs me-2"></i>Product Management (Admin)
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Categories -->
+                    <a class="nav-link" href="{% url 'admin:products_category_changelist' %}">
+                        <i class="fas fa-tags"></i>
+                        <span>Categories</span>
+                    </a>
+                </div>
+
+                <!-- Inventory & Purchases Section -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Inventory & Purchases</h6>
+                    
+                    <!-- Inventory Dropdown -->
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-boxes"></i>
+                            <span>Inventory</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'products:inventory_dashboard' %}">
+                                <i class="fas fa-tachometer-alt me-2"></i>Inventory Dashboard
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'products:purchase_list' %}">
+                                <i class="fas fa-shopping-cart me-2"></i>Purchase History
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'products:create_purchase' %}">
+                                <i class="fas fa-cart-plus me-2"></i>New Purchase
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'admin:products_inventory_changelist' %}">
+                                <i class="fas fa-list me-2"></i>Manage Inventory (Admin)
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Suppliers -->
+                    <a class="nav-link" href="{% url 'products:supplier_list' %}">
+                        <i class="fas fa-truck"></i>
+                        <span>Suppliers</span>
+                    </a>
+
+                    <!-- Add Supplier -->
+                    <a class="nav-link" href="{% url 'products:create_supplier' %}">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Supplier</span>
+                    </a>
+                </div>
+
+                <!-- Order Management Section -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Sales & Orders</h6>
+                    <a class="nav-link {% if request.resolver_match.url_name == 'order_management' %}active{% endif %}" href="{% url 'admin_dashboard:order_management' %}">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Order Management</span>
+                        {% if pending_orders_count %}
+                        <span class="badge-notification">{{ pending_orders_count }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'admin_dashboard:reports' %}">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Sales Reports</span>
+                    </a>
+                </div>
+
+                <!-- Payment Management Section -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Payment Management</h6>
+                    
+                    <!-- Payment Management Dropdown -->
+                    <div class="dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>Payments</span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="{% url 'payments:management' %}">
+                                <i class="fas fa-list me-2"></i>Payment Management
+                            </a></li>
+                            <li><a class="dropdown-item" href="{% url 'payments:client_accounts' %}">
+                                <i class="fas fa-users me-2"></i>Client Accounts
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{% url 'admin:accounts_paymenttracking_changelist' %}">
+                                <i class="fas fa-cogs me-2"></i>Payment Admin
+                            </a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Payment Tracking -->
+                    <a class="nav-link" href="{% url 'payments:management' %}">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Payment Tracking</span>
+                        {% if overdue_payments_count %}
+                        <span class="badge-danger">{{ overdue_payments_count }}</span>
+                        {% endif %}
+                    </a>
+
+                    <!-- Client Accounts -->
+                    <a class="nav-link" href="{% url 'payments:client_accounts' %}">
+                        <i class="fas fa-address-book"></i>
+                        <span>Client Accounts</span>
+                    </a>
+                </div>
+
+                <!-- KYC & Security Section -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">Security & Verification</h6>
+                    <a class="nav-link" href="{% url 'kyc:dashboard' %}">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>KYC Verification</span>
+                        {% if pending_kyc_count %}
+                        <span class="badge-notification">{{ pending_kyc_count }}</span>
+                        {% endif %}
+                    </a>
+                    
+                    <a class="nav-link" href="{% url 'admin:index' %}">
+                        <i class="fas fa-cogs"></i>
+                        <span>Django Admin</span>
+                    </a>
+                </div>
+
+                <!-- User & System Section -->
+                <div class="nav-section">
+                    <h6 class="nav-section-title">User & System</h6>
+                    
+                    
+
+                    <!-- Settings -->
+                    <a class="nav-link" href="#">
+                        <i class="fas fa-sliders-h"></i>
+                        <span>System Settings</span>
+                    </a>
+                </div>
+
+                <!-- Navigation Links -->
+                <div class="dropdown-divider my-3"></div>
                 
                 <a class="nav-link" href="{% url 'home' %}">
                     <i class="fas fa-globe"></i>
@@ -436,17 +677,48 @@
             console.log('Update badge counts if needed');
         }
 
-        // Initialize tooltips
+        // Initialize tooltips and dropdowns
         $(document).ready(function() {
             $('[data-bs-toggle="tooltip"]').tooltip();
+            
+            // Initialize all dropdowns
+            var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'))
+            var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+                return new bootstrap.Dropdown(dropdownToggleEl)
+            });
             
             // Close mobile sidebar when clicking outside
             $(document).on('click', function(e) {
                 if ($(window).width() < 768) {
                     const sidebar = $('#sidebar');
                     if (!sidebar.is(e.target) && sidebar.has(e.target).length === 0 && 
-                        !$(e.target).hasClass('mobile-menu-btn')) {
+                        !$(e.target).hasClass('mobile-menu-btn') &&
+                        !$(e.target).closest('.dropdown-menu').length) {
                         sidebar.removeClass('mobile-open');
+                    }
+                }
+            });
+
+            // Handle dropdown clicks on mobile
+            $('.dropdown-item').on('click', function() {
+                if ($(window).width() < 768) {
+                    $('#sidebar').removeClass('mobile-open');
+                }
+            });
+        });
+
+        // Add active class to dropdown items based on current URL
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUrl = window.location.href;
+            const dropdownItems = document.querySelectorAll('.dropdown-item');
+            
+            dropdownItems.forEach(item => {
+                if (item.href === currentUrl) {
+                    item.classList.add('active');
+                    // Also highlight the parent dropdown
+                    const dropdownToggle = item.closest('.dropdown').querySelector('.dropdown-toggle');
+                    if (dropdownToggle) {
+                        dropdownToggle.classList.add('active');
                     }
                 }
             });

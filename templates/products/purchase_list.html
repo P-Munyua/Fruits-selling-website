@@ -1,0 +1,154 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Purchase List - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-shopping-cart mr-2"></i>Purchase History</h2>
+        <a href="{% url 'products:create_purchase' %}" class="btn btn-primary">
+            <i class="fas fa-plus mr-2"></i>New Purchase
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Filter Purchases</h5>
+            <form method="get" class="row g-3">
+                <div class="col-md-5">
+                    <label for="start_date" class="form-label">Start Date</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" value="{{ start_date }}">
+                </div>
+                <div class="col-md-5">
+                    <label for="end_date" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" value="{{ end_date }}">
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Purchase List -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Purchase #</th>
+                            <th>Supplier</th>
+                            <th>Date</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Created By</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for purchase in purchases %}
+                        <tr>
+                            <td><strong>#{{ purchase.id }}</strong></td>
+                            <td>{{ purchase.supplier.name }}</td>
+                            <td>{{ purchase.purchase_date }}</td>
+                            <td>KES {{ purchase.total_amount|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge 
+                                    {% if purchase.status == 'completed' %}bg-success
+                                    {% elif purchase.status == 'pending' %}bg-warning
+
+                                    {% else %}bg-danger
+
+                                    {% endif %}">
+                                    {{ purchase.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ purchase.created_by.get_full_name|default:purchase.created_by.username }}</td>
+                            <td>
+                                <a href="{% url 'products:purchase_detail' purchase.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <div class="text-muted">
+                                    <i class="fas fa-shopping-cart fa-3x mb-3"></i>
+                                    <p>No purchases found.</p>
+                                    <a href="{% url 'products:create_purchase' %}" class="btn btn-primary">Create First Purchase</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if purchases.has_other_pages %}
+            <nav aria-label="Purchase pagination" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if purchases.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ purchases.previous_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Previous</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Previous</span>
+                        </li>
+                    {% endif %}
+
+                    {% for i in purchases.paginator.page_range %}
+                        {% if purchases.number == i %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ i }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ i }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">{{ i }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if purchases.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ purchases.next_page_number }}{% if start_date %}&start_date={{ start_date }}{% endif %}{% if end_date %}&end_date={{ end_date }}{% endif %}">Next</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">Next</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        border-top: none;
+        font-weight: 600;
+    }
+    
+    .badge {
+        font-size: 0.8em;
+    }
+</style>
+{% endblock %}

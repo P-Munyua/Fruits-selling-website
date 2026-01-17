@@ -1,0 +1,193 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Harvest Calendar - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Harvest Calendar</h1>
+            <p class="text-muted mb-0">Visual overview of all scheduled harvests</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'admin_dashboard:harvest_management' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Calendar -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Harvest Schedule Calendar</h5>
+        </div>
+        <div class="card-body">
+            <div id="calendar"></div>
+        </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Calendar Legend</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="legend-color bg-primary me-2" style="width: 20px; height: 20px;"></div>
+                                <span>Planned</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="legend-color bg-info me-2" style="width: 20px; height: 20px;"></div>
+                                <span>In Progress</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="legend-color bg-success me-2" style="width: 20px; height: 20px;"></div>
+                                <span>Completed</span>
+                            </div>
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="legend-color bg-warning me-2" style="width: 20px; height: 20px;"></div>
+                                <span>Critical</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0">Quick Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h5 class="text-primary" id="upcoming-count">0</h5>
+                            <small>Upcoming</small>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-warning" id="critical-count">0</h5>
+                            <small>Critical</small>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-success" id="completed-count">0</h5>
+                            <small>Completed</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- FullCalendar CSS -->
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet">
+
+<!-- FullCalendar JS -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+        },
+        events: [
+            {% for event in calendar_events %}
+            {
+                title: '{{ event.title }}',
+                start: '{{ event.start }}',
+                end: '{{ event.end }}',
+                className: '{{ event.className }}',
+                extendedProps: {
+                    farmer: '{{ event.extendedProps.farmer }}',
+                    volume: '{{ event.extendedProps.volume }}',
+                    location: '{{ event.extendedProps.location }}',
+                    status: '{{ event.extendedProps.status }}'
+                }
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ],
+        eventClick: function(info) {
+            // You can add click functionality here
+            alert(
+                'Harvest: ' + info.event.title + '\n' +
+                'Farmer: ' + info.event.extendedProps.farmer + '\n' +
+                'Volume: ' + info.event.extendedProps.volume + '\n' +
+                'Location: ' + info.event.extendedProps.location
+            );
+        },
+        eventDidMount: function(info) {
+            // Add tooltip
+            if (info.event.extendedProps.farmer) {
+                info.el.setAttribute('title', 
+                    'Farmer: ' + info.event.extendedProps.farmer + '\n' +
+                    'Volume: ' + info.event.extendedProps.volume + '\n' +
+                    'Status: ' + info.event.extendedProps.status
+                );
+            }
+        }
+    });
+
+    calendar.render();
+
+    // Update stats
+    var events = calendar.getEvents();
+    var upcoming = events.filter(event => event.extendedProps.status === 'planned').length;
+    var critical = events.filter(event => event.extendedProps.status === 'planned' && 
+                      new Date(event.start) - new Date() < 7 * 24 * 60 * 60 * 1000).length;
+    var completed = events.filter(event => event.extendedProps.status === 'completed').length;
+
+    document.getElementById('upcoming-count').textContent = upcoming;
+    document.getElementById('critical-count').textContent = critical;
+    document.getElementById('completed-count').textContent = completed;
+});
+</script>
+
+<style>
+#calendar {
+    height: 600px;
+}
+
+.legend-color {
+    border-radius: 3px;
+}
+
+.fc-event {
+    cursor: pointer;
+}
+
+.harvest-event.planned {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.harvest-event.in_progress {
+    background-color: #17a2b8;
+    border-color: #17a2b8;
+}
+
+.harvest-event.completed {
+    background-color: #28a745;
+    border-color: #28a745;
+}
+
+.harvest-event.critical {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #000;
+}
+</style>
+{% endblock %}

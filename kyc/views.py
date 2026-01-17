@@ -8,6 +8,9 @@ from django.core.mail import send_mail
 from django.conf import settings
 from .models import KYCDocument
 from .forms import KYCForm
+from django.template.loader import render_to_string
+from django.urls import reverse
+
 
 @login_required
 def kyc_submission(request):

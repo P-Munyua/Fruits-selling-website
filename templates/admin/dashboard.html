@@ -1,43 +1,178 @@
-<!-- templates/admin/dashboard.html -->
 {% extends 'admin/base.html' %}
+{% load static %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row">
         <div class="col-12">
-            <h1 class="h3 mb-4">Admin Dashboard</h1>
+            <div class="content-header">
+                <h1>Admin Dashboard</h1>
+                <p>Welcome back! Here's what's happening with your store today.</p>
+            </div>
             
+            <!-- Harvest Reminders Section -->
+            {% if upcoming_harvests or critical_harvests %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="alert {% if critical_harvests %}alert-danger{% else %}alert-warning{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="alert-heading mb-0">
+                                <i class="fas fa-seedling me-2"></i>
+                                {% if critical_harvests %}Critical Harvest Alerts{% else %}Upcoming Harvest Reminders{% endif %}
+                            </h5>
+                            <div>
+                                {% if critical_harvests %}
+                                <span class="badge bg-danger me-2">{{ critical_harvests.count }} Critical</span>
+                                {% endif %}
+                                {% if upcoming_harvests %}
+                                <span class="badge bg-warning">{{ upcoming_harvests.count }} Upcoming</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            {% for harvest in critical_harvests|slice:":4" %}
+                            <div class="col-xl-3 col-md-6 mb-3">
+                                <div class="card critical-harvest">
+                                    <div class="card-body">
+                                        <h6 class="card-title mb-2">{{ harvest.product_name }}</h6>
+                                        <p class="card-text small mb-2">
+                                            <strong>Farm:</strong> {{ harvest.farmer.farm_name }}<br>
+                                            <strong>Date:</strong> {{ harvest.harvest_date }}<br>
+                                            <strong>Volume:</strong> {{ harvest.expected_volume }}kg
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="badge bg-danger">
+                                                {% if harvest.days_until_harvest == 0 %}
+                                                HARVEST TODAY!
+                                                {% else %}
+                                                {{ harvest.days_until_harvest }} DAYS
+                                                {% endif %}
+                                            </span>
+                                            <small class="text-muted">{{ harvest.location }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            
+                            {% for harvest in upcoming_harvests|slice:":4" %}
+                            {% if harvest not in critical_harvests %}
+                            <div class="col-xl-3 col-md-6 mb-3">
+                                <div class="card upcoming-harvest">
+                                    <div class="card-body">
+                                        <h6 class="card-title mb-2">{{ harvest.product_name }}</h6>
+                                        <p class="card-text small mb-2">
+                                            <strong>Farm:</strong> {{ harvest.farmer.farm_name }}<br>
+                                            <strong>Date:</strong> {{ harvest.harvest_date }}<br>
+                                            <strong>Volume:</strong> {{ harvest.expected_volume }}kg
+                                        </p>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="badge bg-warning">
+                                                {{ harvest.days_until_harvest }} days
+                                            </span>
+                                            <small class="text-muted">{{ harvest.location }}</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                        {% if upcoming_harvests.count > 4 or critical_harvests.count > 4 %}
+                        <div class="text-center mt-3">
+                            <a href="{% url 'admin_dashboard:harvest_management' %}" class="btn btn-sm btn-outline-{% if critical_harvests %}danger{% else %}warning{% endif %}">
+                                View All Harvests ({{ upcoming_harvests.count|add:critical_harvests.count }})
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Quick Stats -->
             <div class="row">
-                <div class="col-md-3">
-                    <div class="card bg-primary text-white mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ total_orders }}</h5>
-                            <p class="card-text">Total Orders</p>
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number">{{ total_orders }}</div>
+                                <div class="stat-label">Total Orders</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card bg-success text-white mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title">KSh {{ total_revenue|floatformat:2 }}</h5>
-                            <p class="card-text">Total Revenue</p>
+                
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number">KES {{ total_revenue|floatformat:0 }}</div>
+                                <div class="stat-label">Total Revenue</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card bg-info text-white mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ today_orders }}</h5>
-                            <p class="card-text">Today's Orders</p>
+                
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number">{{ today_orders }}</div>
+                                <div class="stat-label">Today's Orders</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-3">
-                    <div class="card bg-warning text-white mb-4">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ pending_orders.count }}</h5>
-                            <p class="card-text">Pending Approval</p>
+                
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number">{{ pending_orders.count }}</div>
+                                <div class="stat-label">Pending Approval</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number">{{ total_farmers }}</div>
+                                <div class="stat-label">Total Farmers</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-tractor"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-xl-2 col-md-4 col-sm-6 mb-4">
+                    <div class="stat-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="stat-number">{{ upcoming_harvests.count }}</div>
+                                <div class="stat-label">Upcoming Harvests</div>
+                            </div>
+                            <div class="stat-icon">
+                                <i class="fas fa-seedling"></i>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -45,10 +180,13 @@
 
             <div class="row">
                 <!-- Pending Orders for Approval -->
-                <div class="col-md-6">
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">Pending Approval</h5>
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-clock text-warning me-2"></i>Pending Approval
+                            </h5>
+                            <span class="badge bg-warning">{{ pending_orders.count }}</span>
                         </div>
                         <div class="card-body">
                             {% if pending_orders %}
@@ -65,15 +203,17 @@
                                     <tbody>
                                         {% for order in pending_orders %}
                                         <tr>
-                                            <td>{{ order.order_number }}</td>
+                                            <td><strong>{{ order.order_number }}</strong></td>
                                             <td>{{ order.first_name }} {{ order.last_name }}</td>
-                                            <td>KSh {{ order.total_amount|floatformat:2 }}</td>
+                                            <td>KES {{ order.total_amount|floatformat:2 }}</td>
                                             <td>
-                                                <a href="{% url 'admin_dashboard:order_detail' order.id %}" class="btn btn-sm btn-primary">Review</a>
-                                                <form method="post" action="{% url 'admin_dashboard:approve_order' order.id %}" style="display: inline;">
-                                                    {% csrf_token %}
-                                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
-                                                </form>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{% url 'admin_dashboard:order_detail' order.id %}" class="btn btn-outline-primary">Review</a>
+                                                    <form method="post" action="{% url 'admin_dashboard:approve_order' order.id %}" style="display: inline;">
+                                                        {% csrf_token %}
+                                                        <button type="submit" class="btn btn-outline-success">Approve</button>
+                                                    </form>
+                                                </div>
                                             </td>
                                         </tr>
                                         {% endfor %}
@@ -81,38 +221,53 @@
                                 </table>
                             </div>
                             {% else %}
-                            <p class="text-muted">No pending orders for approval.</p>
+                            <div class="text-center py-4">
+                                <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+                                <p class="text-muted mb-0">No pending orders for approval.</p>
+                            </div>
                             {% endif %}
                         </div>
                     </div>
                 </div>
 
-                <!-- Recent Orders -->
-                <div class="col-md-6">
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="card-title mb-0">Recent Orders</h5>
+                <!-- Recent Farmers Activity -->
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-tractor text-success me-2"></i>Recent Farmer Activity
+                            </h5>
+                            <a href="{% url 'admin_dashboard:farmer_management' %}" class="btn btn-sm btn-outline-success">View All</a>
                         </div>
                         <div class="card-body">
+                            {% if recent_farmers %}
                             <div class="table-responsive">
                                 <table class="table table-sm">
                                     <thead>
                                         <tr>
-                                            <th>Order #</th>
-                                            <th>Customer</th>
-                                            <th>Amount</th>
+                                            <th>Farm Name</th>
+                                            <th>Location</th>
+                                            <th>Upcoming</th>
                                             <th>Status</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {% for order in recent_orders %}
+                                        {% for farmer in recent_farmers %}
                                         <tr>
-                                            <td>{{ order.order_number }}</td>
-                                            <td>{{ order.first_name }} {{ order.last_name }}</td>
-                                            <td>KSh {{ order.total_amount|floatformat:2 }}</td>
                                             <td>
-                                                <span class="badge bg-{% if order.status == 'completed' %}success{% elif order.status == 'pending' %}warning{% else %}secondary{% endif %}">
-                                                    {{ order.get_status_display }}
+                                                <strong>{{ farmer.farm_name }}</strong>
+                                                <br>
+                                                <small class="text-muted">{{ farmer.user.email }}</small>
+                                            </td>
+                                            <td>{{ farmer.location }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if farmer.upcoming_harvests.count > 0 %}success{% else %}secondary{% endif %}">
+                                                    {{ farmer.upcoming_harvests.count }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-{% if farmer.is_verified %}success{% else %}warning{% endif %}">
+                                                    {% if farmer.is_verified %}Verified{% else %}Pending{% endif %}
                                                 </span>
                                             </td>
                                         </tr>
@@ -120,6 +275,12 @@
                                     </tbody>
                                 </table>
                             </div>
+                            {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-tractor fa-2x text-muted mb-3"></i>
+                                <p class="text-muted mb-0">No farmer activity yet.</p>
+                            </div>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -127,10 +288,12 @@
 
             <div class="row">
                 <!-- Order Status Distribution -->
-                <div class="col-md-6">
-                    <div class="card mb-4">
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">Order Status Distribution</h5>
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-chart-pie text-info me-2"></i>Order Status Distribution
+                            </h5>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -139,13 +302,19 @@
                                         <tr>
                                             <th>Status</th>
                                             <th>Count</th>
+                                            <th>Percentage</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {% for status in status_counts %}
                                         <tr>
-                                            <td>{{ status.status|title }}</td>
+                                            <td>
+                                                <span class="badge bg-{% if status.status == 'completed' %}success{% elif status.status == 'pending' %}warning{% elif status.status == 'processing' %}info{% else %}secondary{% endif %}">
+                                                    {{ status.status|title }}
+                                                </span>
+                                            </td>
                                             <td>{{ status.count }}</td>
+                                            <td>{{ status.percentage }}%</td>
                                         </tr>
                                         {% endfor %}
                                     </tbody>
@@ -156,10 +325,12 @@
                 </div>
 
                 <!-- Top Products -->
-                <div class="col-md-6">
-                    <div class="card mb-4">
+                <div class="col-lg-6 mb-4">
+                    <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">Top Selling Products</h5>
+                            <h5 class="card-title mb-0">
+                                <i class="fas fa-star text-warning me-2"></i>Top Selling Products
+                            </h5>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -176,7 +347,7 @@
                                         <tr>
                                             <td>{{ product.product__name }}</td>
                                             <td>{{ product.total_sold }}</td>
-                                            <td>KSh {{ product.total_revenue|floatformat:2 }}</td>
+                                            <td>KES {{ product.total_revenue|floatformat:2 }}</td>
                                         </tr>
                                         {% endfor %}
                                     </tbody>
@@ -190,22 +361,36 @@
             <!-- Quick Actions -->
             <div class="card">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">Quick Actions</h5>
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bolt text-primary me-2"></i>Quick Actions
+                    </h5>
                 </div>
                 <div class="card-body">
-                    <div class="d-grid gap-2 d-md-flex">
-                        <a href="{% url 'admin_dashboard:order_management' %}" class="btn btn-primary me-md-2">
-                            <i class="fas fa-list"></i> Manage Orders
-                        </a>
-                        <a href="{% url 'admin_dashboard:reports' %}" class="btn btn-info me-md-2">
-                            <i class="fas fa-chart-bar"></i> View Reports
-                        </a>
-                        <a href="{% url 'admin_dashboard:admin_product_management' %}" class="btn btn-success me-md-2">
-                            <i class="fas fa-cube"></i> Manage Products
-                        </a>
-                        <a href="{% url 'products:add_product' %}" class="btn btn-warning">
-                            <i class="fas fa-plus"></i> Add Product
-                        </a>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <a href="{% url 'admin_dashboard:order_management' %}" class="btn btn-primary w-100 h-100 py-3">
+                                <i class="fas fa-shopping-cart fa-2x mb-2"></i><br>
+                                Manage Orders
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin_dashboard:farmer_management' %}" class="btn btn-success w-100 h-100 py-3">
+                                <i class="fas fa-tractor fa-2x mb-2"></i><br>
+                                Manage Farmers
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin_dashboard:harvest_management' %}" class="btn btn-warning w-100 h-100 py-3">
+                                <i class="fas fa-seedling fa-2x mb-2"></i><br>
+                                Harvest Calendar
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="{% url 'admin_dashboard:reports' %}" class="btn btn-info w-100 h-100 py-3">
+                                <i class="fas fa-chart-bar fa-2x mb-2"></i><br>
+                                View Reports
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

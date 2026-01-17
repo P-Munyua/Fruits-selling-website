@@ -1,0 +1,129 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Payment Management - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-money-bill-wave me-2"></i>Payment Management</h2>
+        <a href="{% url 'payments:client_accounts' %}" class="btn btn-info">
+            <i class="fas fa-users me-2"></i>View Client Accounts
+        </a>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <h5>Total Outstanding</h5>
+                    <h3>KES {{ total_outstanding|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white">
+                <div class="card-body">
+                    <h5>Overdue Payments</h5>
+                    <h3>KES {{ total_overdue|floatformat:2 }}</h3>
+                    <small>{{ overdue_count }} invoices</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <h5>Actions</h5>
+                    <a href="?status=overdue" class="btn btn-light btn-sm">View Overdue</a>
+                    <a href="?" class="btn btn-light btn-sm">View All</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <select name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                        <option value="paid" {% if status_filter == 'paid' %}selected{% endif %}>Paid</option>
+                        <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>Overdue</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="user" class="form-control" placeholder="Search client..." value="{{ user_filter }}">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Invoice</th>
+                            <th>Client</th>
+                            <th>Amount</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                            <th>Days Overdue</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for payment in payments %}
+                        <tr>
+                            <td>{{ payment.invoice_number }}</td>
+                            <td>
+                                <strong>{{ payment.user.username }}</strong>
+                                {% if payment.user.kyc_document %}
+                                    <br><small>{{ payment.user.kyc_document.institution_name }}</small>
+                                {% endif %}
+                            </td>
+                            <td>KES {{ payment.amount|floatformat:2 }}</td>
+                            <td>{{ payment.due_date }}</td>
+                            <td>
+                                <span class="badge {% if payment.status == 'paid' %}bg-success{% elif payment.status == 'overdue' %}bg-danger{% else %}bg-warning{% endif %}">
+                                    {{ payment.get_status_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if payment.is_overdue %}
+                                    <span class="text-danger">{{ payment.days_overdue }} days</span>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if payment.status != 'paid' %}
+                                <form method="post" action="{% url 'payments:mark_paid' payment.id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success btn-sm" onclick="return confirm('Mark this payment as paid?')">
+                                        <i class="fas fa-check"></i> Mark Paid
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4">No payments found</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

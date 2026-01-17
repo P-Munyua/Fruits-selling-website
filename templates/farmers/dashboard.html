@@ -1,0 +1,206 @@
+{% extends 'farmers/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - Farmer Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Farmer Dashboard</h2>
+    <div>
+        <a href="{% url 'farmers:add_harvest' %}" class="btn btn-success me-2">
+            <i class="fas fa-plus me-1"></i> Add Harvest
+        </a>
+        <a href="{% url 'farmers:add_product' %}" class="btn btn-outline-success">
+            <i class="fas fa-plus me-1"></i> Add Product
+        </a>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-card stat-card text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Upcoming Harvests</h6>
+                        <h2 class="mb-0">{{ total_upcoming }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-check fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Active Products</h6>
+                        <h2 class="mb-0">{{ farmer_products.count }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-apple-alt fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-card {% if overdue_harvests > 0 %}bg-warning text-white{% endif %}">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Overdue Harvests</h6>
+                        <h2 class="mb-0">{{ overdue_harvests }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card dashboard-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title">Farm Location</h6>
+                        <p class="mb-0">{{ farmer.location }}</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-map-marker-alt fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Upcoming Harvests -->
+    <div class="col-lg-6 mb-4">
+        <div class="card dashboard-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-seedling me-2 text-success"></i>Upcoming Harvests</h5>
+                <a href="{% url 'farmers:harvest_list' %}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_harvests %}
+                <div class="list-group list-group-flush">
+                    {% for harvest in upcoming_harvests %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">{{ harvest.product_name }}</h6>
+                            <small class="text-muted">
+                                <i class="fas fa-calendar me-1"></i>{{ harvest.harvest_date }}
+                                <i class="fas fa-weight me-1 ms-2"></i>{{ harvest.expected_volume }} kg
+                            </small>
+                        </div>
+                        <span class="badge {% if harvest.days_until_harvest <= 3 %}bg-warning{% else %}bg-success{% endif %} harvest-badge">
+                            {% if harvest.days_until_harvest == 0 %}
+                            Today
+                            {% else %}
+                            {{ harvest.days_until_harvest }} days
+                            {% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No upcoming harvests</p>
+                    <a href="{% url 'farmers:add_harvest' %}" class="btn btn-success">Add Your First Harvest</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Products -->
+    <div class="col-lg-6 mb-4">
+        <div class="card dashboard-card">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-apple-alt me-2 text-success"></i>Your Products</h5>
+                <a href="{% url 'farmers:product_list' %}" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body">
+                {% if farmer_products %}
+                <div class="row">
+                    {% for product in farmer_products|slice:":4" %}
+                    <div class="col-sm-6 mb-3">
+                        <div class="card h-100 border-0 shadow-sm">
+                            {% if product.photo %}
+                            <img src="{{ product.photo.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 120px; object-fit: cover;">
+                            {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 120px;">
+                                <i class="fas fa-image fa-2x text-muted"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body">
+                                <h6 class="card-title mb-1">{{ product.name }}</h6>
+                                <p class="card-text text-success mb-1">KES {{ product.price }} / {{ product.unit }}</p>
+                                <small class="text-muted">{{ product.variety }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-apple-alt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No products listed</p>
+                    <a href="{% url 'farmers:add_product' %}" class="btn btn-success">Add Your First Product</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card dashboard-card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0"><i class="fas fa-bolt me-2 text-success"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'farmers:add_harvest' %}" class="btn btn-outline-success btn-lg w-100 h-100 py-3">
+                            <i class="fas fa-seedling fa-2x mb-2"></i><br>
+                            Add Harvest
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'farmers:add_product' %}" class="btn btn-outline-success btn-lg w-100 h-100 py-3">
+                            <i class="fas fa-apple-alt fa-2x mb-2"></i><br>
+                            Add Product
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'farmers:calendar' %}" class="btn btn-outline-success btn-lg w-100 h-100 py-3">
+                            <i class="fas fa-calendar fa-2x mb-2"></i><br>
+                            View Calendar
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-success btn-lg w-100 h-100 py-3">
+                            <i class="fas fa-user-edit fa-2x mb-2"></i><br>
+                            Edit Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

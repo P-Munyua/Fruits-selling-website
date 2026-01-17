@@ -2,6 +2,12 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from .models import KYCDocument
+from django.urls import reverse
+from django.utils import timezone
+from django.contrib import messages
+from django.shortcuts import redirect
+from django.utils.html import format_html
+
 
 @admin.register(KYCDocument)
 class KYCDocumentAdmin(admin.ModelAdmin):

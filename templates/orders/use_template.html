@@ -1,0 +1,127 @@
+<!-- orders/templates/orders/use_template.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Use Template: {{ template.name }}</h4>
+                </div>
+                <div class="card-body">
+                    {% if template.description %}
+                        <div class="alert alert-info mb-4">
+                            <p class="mb-0">{{ template.description }}</p>
+                        </div>
+                    {% endif %}
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <h5>Template Items</h5>
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Default Quantity</th>
+                                            <th>Unit Price</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in template.items.all %}
+                                        <tr>
+                                            <td>{{ item.product.name }}</td>
+                                            <td>{{ item.quantity }} {{ item.product.unit }}</td>
+                                            <td>KES {{ item.product.price }}</td>
+                                            <td>KES {{ item.total_price }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="3" class="text-end"><strong>Template Total:</strong></td>
+                                            <td class="fw-bold">
+                                                KES {{ template.total_price|default:"0.00" }}
+                                            </td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="customer" class="form-label">Select Customer *</label>
+                                <select name="customer" id="customer" class="form-select" required>
+                                    <option value="">Select a customer...</option>
+                                    {% for customer in customers %}
+                                        <option value="{{ customer.id }}">
+                                            {{ customer.get_full_name|default:customer.username }} - {{ customer.email }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="multiplier" class="form-label">Quantity Multiplier</label>
+                                <input type="number" class="form-control" id="multiplier" 
+                                       name="multiplier" value="1" min="0.1" step="0.1">
+                                <small class="form-text text-muted">
+                                    Multiply all quantities by this factor (e.g., 1.5 for 50% more)
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="order-notes" class="form-label">Order Notes</label>
+                            <textarea name="notes" id="order-notes" class="form-control" 
+                                      rows="3" placeholder="Additional notes for this order..."></textarea>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-cart-plus"></i> Create Order from Template
+                            </button>
+                            <a href="{% url 'orders:bulk_upload' %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Template Information</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row">
+                        <dt class="col-sm-4">Created By</dt>
+                        <dd class="col-sm-8">{{ template.created_by.get_full_name|default:template.created_by.username }}</dd>
+                        
+                        <dt class="col-sm-4">Created On</dt>
+                        <dd class="col-sm-8">{{ template.created_at|date:"M d, Y" }}</dd>
+                        
+                        <dt class="col-sm-4">Last Updated</dt>
+                        <dd class="col-sm-8">{{ template.updated_at|date:"M d, Y" }}</dd>
+                        
+                        <dt class="col-sm-4">Total Items</dt>
+                        <dd class="col-sm-8">{{ template.items.count }}</dd>
+                    </dl>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'orders:create_template' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-plus"></i> Create New Template
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

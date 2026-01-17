@@ -1,0 +1,155 @@
+<!-- orders/templates/orders/quick_bulk_order.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Quick Order Entry</h4>
+                    <p class="text-muted mb-0">Quickly add multiple products to your order</p>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="quick-order-form">
+                        {% csrf_token %}
+                        
+                        <div class="mb-4">
+                            <label for="order-notes" class="form-label">Order Notes</label>
+                            <input type="text" name="notes" id="order-notes" class="form-control" 
+                                   placeholder="Optional notes for this order">
+                        </div>
+                        
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Add Products</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Enter products (one per line, format: product_name:quantity)</label>
+                                    <textarea name="products_data" class="form-control" id="products-data" 
+                                              rows="8" 
+                                              placeholder="Example:
+Tomatoes:10
+Onions:5
+Kale (Sukuma Wiki):3
+Carrots:2"></textarea>
+                                    <small class="form-text text-muted">
+                                        Enter product names exactly as shown in the product list
+                                    </small>
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-check"></i> Create Order
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" 
+                                            onclick="document.getElementById('products-data').value = ''">
+                                        Clear
+                                    </button>
+                                    <a href="{% url 'orders:bulk_upload' %}" class="btn btn-outline-secondary">
+                                        <i class="fas fa-file-upload"></i> CSV Upload
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Order Information</h6>
+                            <ul class="mb-0">
+                                <li>Order will be created for: <strong>{{ request.user.get_full_name|default:request.user.username }}</strong></li>
+                                <li>Email: <strong>{{ request.user.email }}</strong></li>
+                                <li>Default payment: <strong>M-Pesa</strong></li>
+                                <li>You'll be able to review and confirm the order before payment</li>
+                            </ul>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Available Products</h5>
+                </div>
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                    <div class="list-group">
+                        {% for product in products %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ product.name }}</h6>
+                                    <small>KES {{ product.price }}</small>
+                                </div>
+                                <small class="text-muted d-block">
+                                    {{ product.category.name }} • {{ product.unit }}
+                                </small>
+                                {% if product.inventory %}
+                                    <small class="text-muted">
+                                        Available: {{ product.inventory.quantity }}
+                                    </small>
+                                {% endif %}
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                            onclick="addProductToTextarea('{{ product.name }}')">
+                                        <i class="fas fa-plus"></i> Add to list
+                                    </button>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="text-muted text-center py-3">
+                                No products available
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function addProductToTextarea(productName) {
+    const textarea = document.getElementById('products-data');
+    const currentValue = textarea.value.trim();
+    const newEntry = productName + ':1';
+    
+    if (currentValue === '') {
+        textarea.value = newEntry;
+    } else {
+        textarea.value = currentValue + '\n' + newEntry;
+    }
+    textarea.focus();
+}
+
+// Form validation
+document.getElementById('quick-order-form').addEventListener('submit', function(e) {
+    const productsData = document.getElementById('products-data').value.trim();
+    
+    if (!productsData) {
+        e.preventDefault();
+        alert('Please enter at least one product');
+        return;
+    }
+    
+    // Validate format
+    const lines = productsData.split('\n');
+    let hasValidLine = false;
+    
+    for (let line of lines) {
+        line = line.trim();
+        if (line && line.includes(':')) {
+            hasValidLine = true;
+            break;
+        }
+    }
+    
+    if (!hasValidLine) {
+        e.preventDefault();
+        alert('Please use the format: product_name:quantity (e.g., Tomatoes:10)');
+        return;
+    }
+});
+</script>
+{% endblock %}

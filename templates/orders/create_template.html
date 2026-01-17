@@ -1,0 +1,318 @@
+<!-- orders/templates/orders/create_template.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Create Bulk Order Template</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="template-form">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="template-name" class="form-label">Template Name *</label>
+                            <input type="text" class="form-control" id="template-name" 
+                                   name="name" required placeholder="e.g., Weekly Restaurant Order">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="template-description" class="form-label">Description</label>
+                            <textarea class="form-control" id="template-description" 
+                                      name="description" rows="2" 
+                                      placeholder="Optional description for this template"></textarea>
+                        </div>
+                        
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Add Products to Template</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Search Products</label>
+                                        <input type="text" class="form-control" 
+                                               id="product-search" 
+                                               placeholder="Type product name...">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label">Quantity</label>
+                                        <input type="number" class="form-control" 
+                                               id="product-quantity" value="1" min="1">
+                                    </div>
+                                    <div class="col-md-3 d-flex align-items-end">
+                                        <button type="button" class="btn btn-primary w-100" 
+                                                id="add-product-btn">
+                                            <i class="fas fa-plus"></i> Add Product
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div id="product-search-results" class="mb-3" style="display: none;">
+                                    <div class="list-group" id="search-results-list"></div>
+                                </div>
+                                
+                                <div class="table-responsive">
+                                    <table class="table table-striped" id="template-products">
+                                        <thead>
+                                            <tr>
+                                                <th>Product</th>
+                                                <th>Quantity</th>
+                                                <th>Unit Price</th>
+                                                <th>Total</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="template-items">
+                                            <!-- Items will be added here dynamically -->
+                                            <tr id="no-items-row">
+                                                <td colspan="5" class="text-center text-muted py-4">
+                                                    No products added yet. Search and add products above.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                        <tfoot id="template-totals" style="display: none;">
+                                            <tr>
+                                                <td colspan="3" class="text-end"><strong>Total:</strong></td>
+                                                <td id="template-total" class="fw-bold"></td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Template
+                            </button>
+                            <a href="{% url 'orders:bulk_upload' %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Available Products</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for product in products|slice:":10" %}
+                            <div class="list-group-item list-group-item-action" 
+                                 onclick="addProductToList({{ product.id }}, '{{ product.name }}', {{ product.price }})">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ product.name }}</h6>
+                                    <small>KES {{ product.price }}</small>
+                                </div>
+                                <small class="text-muted">
+                                    {{ product.category.name }} • {{ product.unit }}
+                                </small>
+                            </div>
+                        {% empty %}
+                            <div class="text-muted text-center py-3">
+                                No products available
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if products|length > 10 %}
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                Showing 10 of {{ products|length }} products
+                            </small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden inputs for storing product data -->
+<input type="hidden" id="selected-product-id">
+<input type="hidden" id="selected-product-name">
+<input type="hidden" id="selected-product-price">
+
+{% block extra_js %}
+<script>
+    // Product search functionality
+    document.getElementById('product-search').addEventListener('input', function(e) {
+        const query = e.target.value.trim();
+        if (query.length < 2) {
+            document.getElementById('product-search-results').style.display = 'none';
+            return;
+        }
+        
+        fetch('{% url "orders:search_products" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: new URLSearchParams({
+                'query': query
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const resultsList = document.getElementById('search-results-list');
+            resultsList.innerHTML = '';
+            
+            if (data.products && data.products.length > 0) {
+                data.products.forEach(product => {
+                    const item = document.createElement('a');
+                    item.href = '#';
+                    item.className = 'list-group-item list-group-item-action';
+                    item.innerHTML = `
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">${product.name}</h6>
+                            <small>KES ${product.price}</small>
+                        </div>
+                        <small class="text-muted">Available: ${product.available} ${product.unit}</small>
+                    `;
+                    item.onclick = (e) => {
+                        e.preventDefault();
+                        addProductToList(product.id, product.name, product.price);
+                        document.getElementById('product-search').value = '';
+                        document.getElementById('product-search-results').style.display = 'none';
+                    };
+                    resultsList.appendChild(item);
+                });
+                document.getElementById('product-search-results').style.display = 'block';
+            } else {
+                resultsList.innerHTML = '<div class="list-group-item text-muted text-center">No products found</div>';
+                document.getElementById('product-search-results').style.display = 'block';
+            }
+        });
+    });
+    
+    // Add product to template
+    document.getElementById('add-product-btn').addEventListener('click', function() {
+        const productId = document.getElementById('selected-product-id').value;
+        const productName = document.getElementById('selected-product-name').value;
+        const productPrice = parseFloat(document.getElementById('selected-product-price').value);
+        const quantity = parseInt(document.getElementById('product-quantity').value) || 1;
+        
+        if (!productId) {
+            alert('Please select a product first');
+            return;
+        }
+        
+        addProductToTable(productId, productName, productPrice, quantity);
+        
+        // Clear selection
+        document.getElementById('selected-product-id').value = '';
+        document.getElementById('selected-product-name').value = '';
+        document.getElementById('selected-product-price').value = '';
+        document.getElementById('product-search').value = '';
+    });
+    
+    function addProductToList(id, name, price) {
+        document.getElementById('selected-product-id').value = id;
+        document.getElementById('selected-product-name').value = name;
+        document.getElementById('selected-product-price').value = price;
+        document.getElementById('product-search').value = name;
+    }
+    
+    function addProductToTable(id, name, price, quantity) {
+        // Hide "no items" row
+        document.getElementById('no-items-row').style.display = 'none';
+        
+        // Check if product already exists
+        const existingRow = document.querySelector(`tr[data-product-id="${id}"]`);
+        if (existingRow) {
+            const existingQty = parseInt(existingRow.querySelector('.product-quantity').value);
+            const newQty = existingQty + quantity;
+            existingRow.querySelector('.product-quantity').value = newQty;
+            updateRowTotal(existingRow);
+            updateTemplateTotal();
+            return;
+        }
+        
+        // Create new row
+        const total = price * quantity;
+        const row = document.createElement('tr');
+        row.setAttribute('data-product-id', id);
+        row.innerHTML = `
+            <td>
+                ${name}
+                <input type="hidden" name="products[]" value="${id}">
+            </td>
+            <td style="width: 100px;">
+                <input type="number" class="form-control form-control-sm product-quantity" 
+                       name="quantities[]" value="${quantity}" min="1" 
+                       onchange="updateRowTotal(this.parentElement.parentElement); updateTemplateTotal();">
+            </td>
+            <td>KES ${price.toFixed(2)}</td>
+            <td class="row-total">KES ${total.toFixed(2)}</td>
+            <td>
+                <button type="button" class="btn btn-sm btn-danger" 
+                        onclick="removeProductFromTable(${id})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        
+        document.getElementById('template-items').appendChild(row);
+        updateTemplateTotal();
+        document.getElementById('template-totals').style.display = 'table-row';
+    }
+    
+    function updateRowTotal(row) {
+        const quantity = parseInt(row.querySelector('.product-quantity').value) || 0;
+        const price = parseFloat(row.querySelector('td:nth-child(3)').textContent.replace('KES ', ''));
+        const total = quantity * price;
+        row.querySelector('.row-total').textContent = 'KES ' + total.toFixed(2);
+    }
+    
+    function updateTemplateTotal() {
+        let total = 0;
+        document.querySelectorAll('.row-total').forEach(td => {
+            total += parseFloat(td.textContent.replace('KES ', ''));
+        });
+        document.getElementById('template-total').textContent = 'KES ' + total.toFixed(2);
+    }
+    
+    function removeProductFromTable(productId) {
+        const row = document.querySelector(`tr[data-product-id="${productId}"]`);
+        if (row) {
+            row.remove();
+        }
+        
+        // Show "no items" row if table is empty
+        if (document.querySelectorAll('#template-items tr[data-product-id]').length === 0) {
+            document.getElementById('no-items-row').style.display = '';
+            document.getElementById('template-totals').style.display = 'none';
+        } else {
+            updateTemplateTotal();
+        }
+    }
+    
+    // Form submission
+    document.getElementById('template-form').addEventListener('submit', function(e) {
+        const productCount = document.querySelectorAll('input[name="products[]"]').length;
+        if (productCount === 0) {
+            e.preventDefault();
+            alert('Please add at least one product to the template.');
+            return;
+        }
+        
+        const templateName = document.getElementById('template-name').value.trim();
+        if (!templateName) {
+            e.preventDefault();
+            alert('Please enter a template name.');
+            return;
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

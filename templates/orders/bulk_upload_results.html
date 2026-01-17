@@ -1,0 +1,164 @@
+<!-- orders/templates/orders/bulk_upload_results.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">
+                <i class="fas fa-check-circle text-success"></i>
+                Bulk Upload Results
+            </h4>
+        </div>
+        <div class="card-body">
+            {% if orders %}
+                <div class="alert alert-success">
+                    <h5><i class="fas fa-check"></i> Success!</h5>
+                    <p>Created {{ total_orders }} order(s) successfully.</p>
+                </div>
+                
+                <h5>Order Details</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Created</th>
+                                <th>Items</th>
+                                <th>Subtotal</th>
+                                <th>Tax</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>
+                                    <strong>{{ order.order_number }}</strong>
+                                </td>
+                                <td>{{ order.created_at|date:"M d, Y H:i" }}</td>
+                                <td>{{ order.items.count }} items</td>
+                                <td>KES {{ order.subtotal }}</td>
+                                <td>KES {{ order.tax_amount }}</td>
+                                <td>
+                                    <strong>KES {{ order.total_amount }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if order.status == 'pending' %}warning{% elif order.status == 'confirmed' %}info{% elif order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'orders:order_detail' order.id %}" 
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="{% url 'orders:order_confirmation' order.id %}" 
+                                       class="btn btn-sm btn-outline-success">
+                                        <i class="fas fa-receipt"></i> Invoice
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <h5 class="mt-4">Order Items</h5>
+                {% for order in orders %}
+                    <div class="card mb-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">Order #{{ order.order_number }}</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th>Unit Price</th>
+                                            <th>Total</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for item in order.items.all %}
+                                        <tr>
+                                            <td>{{ item.product.name }}</td>
+                                            <td>{{ item.quantity }} {{ item.product.unit }}</td>
+                                            <td>KES {{ item.price }}</td>
+                                            <td>KES {{ item.total_price }}</td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-warning">
+                    <h5><i class="fas fa-exclamation-triangle"></i> No Orders Created</h5>
+                    <p>No orders were created from the bulk upload.</p>
+                </div>
+            {% endif %}
+            
+            {% if errors %}
+                <div class="alert alert-warning mt-4">
+                    <h5><i class="fas fa-exclamation-triangle"></i> Errors Encountered</h5>
+                    <p>The following errors occurred during processing:</p>
+                    <ul class="mb-0">
+                        {% for error in errors|slice:":10" %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                        {% if errors|length > 10 %}
+                            <li><em>... and {{ errors|length|add:"-10" }} more errors</em></li>
+                        {% endif %}
+                    </ul>
+                </div>
+            {% endif %}
+            
+            {% if products_not_found %}
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-search"></i> Products Not Found</h5>
+                    <p>The following products were not found in the system:</p>
+                    <ul class="mb-0">
+                        {% for product in products_not_found|slice:":10" %}
+                            <li>{{ product }}</li>
+                        {% endfor %}
+                        {% if products_not_found|length > 10 %}
+                            <li><em>... and {{ products_not_found|length|add:"-10" }} more products</em></li>
+                        {% endif %}
+                    </ul>
+                    <p class="mt-2 mb-0">
+                        <small class="text-muted">
+                            Please check the spelling or contact support if these products should be available.
+                        </small>
+                    </p>
+                </div>
+            {% endif %}
+            
+            <div class="mt-4">
+                <div class="d-flex flex-wrap gap-2">
+                    {% if orders %}
+                        <a href="{% url 'orders:order_history' %}" class="btn btn-primary">
+                            <i class="fas fa-list"></i> View All My Orders
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'orders:bulk_upload' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-upload"></i> Upload Another File
+                    </a>
+                    <a href="{% url 'orders:quick_bulk_order' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-bolt"></i> Quick Manual Entry
+                    </a>
+                    <a href="{% url 'products:shop' %}" class="btn btn-outline-success">
+                        <i class="fas fa-shopping-cart"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

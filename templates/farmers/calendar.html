@@ -1,0 +1,128 @@
+{% extends 'farmers/base.html' %}
+{% load static %}
+
+{% block title %}Harvest Calendar - Farmer Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Harvest Calendar</h2>
+    <a href="{% url 'farmers:add_harvest' %}" class="btn btn-success">
+        <i class="fas fa-plus me-1"></i> Add Harvest
+    </a>
+</div>
+
+<div class="card dashboard-card">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-calendar me-2 text-success"></i>Your Harvest Schedule</h5>
+    </div>
+    <div class="card-body">
+        <div id="calendar" style="min-height: 600px;"></div>
+    </div>
+</div>
+
+<!-- Upcoming Harvests List -->
+<div class="card dashboard-card mt-4">
+    <div class="card-header bg-white">
+        <h5 class="mb-0"><i class="fas fa-list me-2 text-success"></i>Upcoming Harvests</h5>
+    </div>
+    <div class="card-body">
+        {% if farmer.upcoming_harvests %}
+        <div class="row">
+            {% for harvest in farmer.upcoming_harvests %}
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 bg-light">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h6 class="card-title mb-1">{{ harvest.product_name }}</h6>
+                                <p class="card-text mb-1">
+                                    <i class="fas fa-calendar me-1 text-success"></i>
+                                    {{ harvest.harvest_date }}
+                                </p>
+                                <p class="card-text mb-1">
+                                    <i class="fas fa-weight me-1 text-success"></i>
+                                    {{ harvest.expected_volume }} kg
+                                </p>
+                                <p class="card-text">
+                                    <i class="fas fa-map-marker-alt me-1 text-success"></i>
+                                    {{ harvest.location }}
+                                </p>
+                            </div>
+                            <span class="badge {% if harvest.days_until_harvest <= 3 %}bg-warning{% else %}bg-success{% endif %}">
+                                {% if harvest.days_until_harvest == 0 %}
+                                Today
+                                {% else %}
+                                {{ harvest.days_until_harvest }} days
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No upcoming harvests scheduled</p>
+            <a href="{% url 'farmers:add_harvest' %}" class="btn btn-success">Schedule Your First Harvest</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- FullCalendar CSS -->
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css' rel='stylesheet' />
+
+<!-- FullCalendar JS -->
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js'></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+            events: [
+                {% for event in calendar_events %}
+                {
+                    title: '{{ event.title|escapejs }}',
+                    start: '{{ event.start }}',
+                    url: '{{ event.url }}',
+                    className: 'harvest-event'
+                }{% if not forloop.last %},{% endif %}
+                {% endfor %}
+            ],
+            eventClick: function(info) {
+                info.jsEvent.preventDefault();
+                if (info.event.url) {
+                    // You can add modal or redirect logic here
+                    alert('Harvest: ' + info.event.title);
+                }
+            }
+        });
+        calendar.render();
+    });
+</script>
+
+<style>
+    .harvest-event {
+        background-color: #82ae46;
+        border-color: #6d953a;
+    }
+    
+    .fc-toolbar {
+        padding: 1rem;
+    }
+    
+    .fc-header-toolbar {
+        margin-bottom: 1.5em !important;
+    }
+</style>
+{% endblock %}

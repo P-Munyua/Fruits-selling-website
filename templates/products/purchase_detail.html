@@ -1,0 +1,149 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Purchase #{{ purchase.id }} - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-receipt mr-2"></i>Purchase #{{ purchase.id }}</h4>
+                    <span class="badge badge-light" style="font-size: 1em;">
+                        {{ purchase.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- Purchase Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Purchase Details</h5>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Supplier:</th>
+                                    <td>{{ purchase.supplier.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Purchase Date:</th>
+                                    <td>{{ purchase.purchase_date }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Reference No:</th>
+                                    <td>{{ purchase.reference_number|default:"-" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Created By:</th>
+                                    <td>{{ purchase.created_by.get_full_name|default:purchase.created_by.username }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Summary</h5>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Total Items:</th>
+                                    <td>{{ items.count }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Quantity:</th>
+                                    <td>{{ items|length }} items</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Amount:</th>
+                                    <td class="h5 text-success">KES {{ purchase.total_amount|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Created On:</th>
+                                    <td>{{ purchase.created_at|date:"M d, Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if purchase.notes %}
+                    <div class="alert alert-info">
+                        <strong>Notes:</strong> {{ purchase.notes }}
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Purchase Items -->
+                    <h5 class="mb-3">Purchase Items</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead class="thead-dark">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Product</th>
+                                    <th>Quantity</th>
+                                    <th>Unit Price</th>
+                                    <th>Total Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <strong>{{ item.product.get_full_name }}</strong>
+                                        {% if item.product.variety %}
+                                            <br><small class="text-muted">{{ item.product.variety }}</small>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ item.quantity }} {{ item.product.unit }}</td>
+                                    <td>KES {{ item.unit_price|floatformat:2 }}</td>
+                                    <td class="font-weight-bold">KES {{ item.total_price|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-secondary">
+                                <tr>
+                                    <td colspan="4" class="text-right"><strong>Grand Total:</strong></td>
+                                    <td class="font-weight-bold text-success">KES {{ purchase.total_amount|floatformat:2 }}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <!-- Inventory Impact -->
+                    <div class="alert alert-success mt-4">
+                        <h6><i class="fas fa-boxes mr-2"></i>Inventory Impact</h6>
+                        <p class="mb-0">This purchase has been added to inventory. Stock levels have been updated accordingly.</p>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'products:purchase_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left mr-2"></i>Back to Purchases
+                        </a>
+                        <div>
+                            <a href="#" class="btn btn-outline-primary">
+                                <i class="fas fa-print mr-2"></i>Print Receipt
+                            </a>
+                            <a href="{% url 'products:create_purchase' %}" class="btn btn-primary">
+                                <i class="fas fa-cart-plus mr-2"></i>New Purchase
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table th {
+        border-top: none;
+        font-weight: 600;
+    }
+    
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+        background-color: #82ae46 !important;
+    }
+</style>
+{% endblock %}

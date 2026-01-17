@@ -1,0 +1,180 @@
+<!-- orders/templates/orders/bulk_upload.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Bulk Order Upload</h4>
+                    {% if is_customer_self_service %}
+                        <p class="text-muted mb-0">Upload your order in bulk from a CSV or Excel file</p>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-info-circle"></i> File Format Instructions</h5>
+                        <p>Upload a CSV or Excel file with the following columns:</p>
+                        <ul class="mb-2">
+                            <li><strong>product_name</strong> (required): Name of the product exactly as shown</li>
+                            <li><strong>quantity</strong> (required): Number of units (whole numbers only)</li>
+                            <li><strong>notes</strong> (optional): Additional notes for specific items</li>
+                        </ul>
+                        <p class="mb-1"><strong>Sample CSV content:</strong></p>
+                        <pre class="bg-light p-2 mb-2">
+product_name,quantity,notes
+Tomatoes,10,Fresh red tomatoes
+Onions,5,Large onions
+Kale,3,Organic sukuma wiki</pre>
+                        <a href="{% url 'orders:download_template' %}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-download"></i> Download Template
+                        </a>
+                        <a href="{% url 'orders:quick_bulk_order' %}" class="btn btn-sm btn-outline-secondary ms-2">
+                            <i class="fas fa-bolt"></i> Quick Manual Entry
+                        </a>
+                    </div>
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">File Format</label>
+                            <div>
+                                {% for choice in form.file_format %}
+                                    <div class="form-check form-check-inline">
+                                        {{ choice.tag }}
+                                        <label class="form-check-label" for="{{ choice.id_for_label }}">
+                                            {{ choice.choice_label }}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.file.label }}</label>
+                            <input type="file" name="{{ form.file.name }}" 
+                                   class="form-control {% if form.file.errors %}is-invalid{% endif %}"
+                                   accept=".csv,.xlsx,.xls" required>
+                            {% if form.file.help_text %}
+                                <small class="form-text text-muted">{{ form.file.help_text }}</small>
+                            {% endif %}
+                            {% if form.file.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.file.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">{{ form.notes.label }}</label>
+                            <textarea name="{{ form.notes.name }}" 
+                                      id="{{ form.notes.id_for_label }}"
+                                      class="form-control {% if form.notes.errors %}is-invalid{% endif %}"
+                                      rows="3">{{ form.notes.value|default:'' }}</textarea>
+                            {% if form.notes.help_text %}
+                                <small class="form-text text-muted">{{ form.notes.help_text }}</small>
+                            {% endif %}
+                            {% if form.notes.errors %}
+                                <div class="invalid-feedback">
+                                    {{ form.notes.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-exclamation-triangle"></i> Important Notes</h6>
+                            <ul class="mb-0">
+                                <li>Order will be created for <strong>{{ request.user.get_full_name|default:request.user.username }}</strong></li>
+                                <li>Shipping address: <strong>{{ request.user.shipping_address|default:"Not specified" }}</strong></li>
+                                <li>Payment method: <strong>M-Pesa</strong> (default)</li>
+                                <li>You can update shipping address and payment method during checkout</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Upload & Create Order
+                            </button>
+                            <a href="{% url 'orders:cart' %}" class="btn btn-outline-secondary">
+                                Back to Cart
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Available Products</h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    <div class="list-group">
+                        {% for product in recent_products %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ product.name }}</h6>
+                                    <small>KES {{ product.price }}</small>
+                                </div>
+                                <small class="text-muted d-block">
+                                    {{ product.category.name }} • {{ product.unit }}
+                                </small>
+                                {% if product.inventory %}
+                                    <small class="text-muted">
+                                        Available: {{ product.inventory.quantity }}
+                                        {% if product.inventory.is_low_stock %}
+                                            <span class="badge bg-warning ms-1">Low Stock</span>
+                                        {% endif %}
+                                    </small>
+                                {% endif %}
+                            </div>
+                        {% empty %}
+                            <div class="text-muted text-center py-3">
+                                No products available
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Your Recent Orders</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for order in request.user.orders.all|slice:":3" %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <small class="fw-bold">#{{ order.order_number }}</small>
+                                    <small class="text-muted">{{ order.created_at|timesince }} ago</small>
+                                </div>
+                                <small class="text-muted">{{ order.items.count }} items • KES {{ order.total_amount }}</small>
+                                <div class="mt-1">
+                                    <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% else %}info{% endif %}">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </div>
+                            </div>
+                        {% empty %}
+                            <div class="text-muted text-center py-3">
+                                No recent orders
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

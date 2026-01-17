@@ -1,0 +1,200 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Farmer Reports - Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Farmer Reports</h1>
+            <p class="text-muted mb-0">Comprehensive reports and analytics for farmers</p>
+        </div>
+        <div class="btn-group">
+            <a href="{% url 'admin_dashboard:farmer_management' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Farmers
+            </a>
+        </div>
+    </div>
+
+    <!-- Period Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <label for="period" class="form-label">Report Period</label>
+                    <select name="period" id="period" class="form-select">
+                        <option value="week" {% if period == 'week' %}selected{% endif %}>Last 7 Days</option>
+                        <option value="month" {% if period == 'month' %}selected{% endif %}>Last 30 Days</option>
+                        <option value="year" {% if period == 'year' %}selected{% endif %}>Last 365 Days</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Date Range</label>
+                    <div class="form-text">
+                        {{ start_date|date:"M d, Y" }} - {{ end_date|date:"M d, Y" }}
+                    </div>
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter me-2"></i>Generate Report
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Farmer Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Top Farmers by Activity</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Farm Name</th>
+                                    <th>Total Harvests</th>
+                                    <th>Upcoming Harvests</th>
+                                    <th>Completed Harvests</th>
+                                    <th>Total Products</th>
+                                    <th>Active Products</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for farmer in farmer_stats %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'admin_dashboard:farmer_detail' farmer.id %}" 
+                                           class="text-decoration-none">
+                                            {{ farmer.farm_name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ farmer.total_harvests }}</td>
+                                    <td>{{ farmer.upcoming_harvests }}</td>
+                                    <td>{{ farmer.completed_harvests }}</td>
+                                    <td>{{ farmer.total_products }}</td>
+                                    <td>{{ farmer.active_products }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if farmer.is_verified %}success{% else %}warning{% endif %}">
+                                            {% if farmer.is_verified %}Verified{% else %}Pending{% endif %}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Harvest by Product -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Harvest Volume by Product</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Total Volume</th>
+                                    <th>Harvest Count</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in harvest_by_product %}
+                                <tr>
+                                    <td>{{ product.product_name }}</td>
+                                    <td>{{ product.total_volume }} kg</td>
+                                    <td>{{ product.count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Trend -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">Farmer Registration Trend</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>New Farmers</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for trend in registration_trend %}
+                                <tr>
+                                    <td>{{ trend.month }}</td>
+                                    <td>{{ trend.count }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Options -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title mb-0">Export Reports</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card border-primary">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-csv fa-3x text-primary mb-3"></i>
+                            <h5>CSV Export</h5>
+                            <p class="text-muted">Export farmer data in CSV format</p>
+                            <a href="#" class="btn btn-outline-primary">Download CSV</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-success">
+                        <div class="card-body text-center">
+                            <i class="fas fa-file-pdf fa-3x text-success mb-3"></i>
+                            <h5>PDF Report</h5>
+                            <p class="text-muted">Generate comprehensive PDF report</p>
+                            <a href="#" class="btn btn-outline-success">Generate PDF</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card border-info">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                            <h5>Analytics</h5>
+                            <p class="text-muted">View detailed analytics dashboard</p>
+                            <a href="#" class="btn btn-outline-info">View Analytics</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

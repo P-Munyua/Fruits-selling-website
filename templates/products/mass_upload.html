@@ -1,0 +1,40 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Mass Upload Products{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Mass Upload Products</h2>
+    
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Upload Instructions</h5>
+            <ol>
+                <li>Download the <a href="{% url 'products:download_template' %}">CSV template</a></li>
+                <li>Fill in your product data</li>
+                <li>Name your image files exactly as in the CSV</li>
+                <li>Upload CSV and all product images</li>
+            </ol>
+            
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="csv_file" class="form-label">CSV File</label>
+                    <input type="file" class="form-control" id="csv_file" name="csv_file" accept=".csv" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label for="product_images" class="form-label">Product Images (Multiple)</label>
+                    <input type="file" class="form-control" id="product_images" name="product_images" multiple accept="image/*">
+                    <div class="form-text">Select all product images at once</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Upload Products</button>
+                <a href="{% url 'products:product_list' %}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

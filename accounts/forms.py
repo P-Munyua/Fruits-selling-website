@@ -69,19 +69,20 @@ class LoginForm(AuthenticationForm):
     )
     
     def clean(self):
-        username = self.cleaned_data.get('username')
-        password = self.cleaned_data.get('password')
+        cleaned_data = super().clean()
+        username = cleaned_data.get('username')
+        password = cleaned_data.get('password')
         
         if username and password:
             # Try to authenticate with username or email
-            user = authenticate(username=username, password=password)
+            user = authenticate(self.request, username=username, password=password)
             if user is None:
                 # Try with email
                 try:
                     user_obj = CustomUser.objects.get(email=username)
-                    user = authenticate(username=user_obj.username, password=password)
+                    user = authenticate(self.request, username=user_obj.username, password=password)
                 except CustomUser.DoesNotExist:
-                    pass
+                    user = None
             
             if user is None:
                 raise forms.ValidationError('Invalid username/email or password.')
@@ -89,8 +90,7 @@ class LoginForm(AuthenticationForm):
             if not user.is_active:
                 raise forms.ValidationError('This account is inactive.')
             
-            self.cleaned_data['user'] = user
-        return self.cleaned_data
+        return cleaned_data
 
 class ProfileUpdateForm(forms.ModelForm):
     class Meta:

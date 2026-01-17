@@ -24,7 +24,10 @@ def register(request):
             messages.success(request, f'Welcome {user.username}! Registration successful.')
             
             # Redirect based on user type
-            if user.user_type != 'individual':
+            if user.user_type == 'farmer':
+                messages.info(request, 'Welcome to your farmer dashboard! Please complete your KYC verification to access all features.')
+                return redirect('farmers:dashboard')  # Redirect farmers to farmer dashboard
+            elif user.user_type != 'individual':
                 messages.info(request, 'Please complete your KYC verification to access all features.')
                 return redirect('kyc:submit')
             else:
@@ -53,9 +56,15 @@ def login_view(request):
             # Set a welcome message
             messages.success(request, f'Welcome back, {user.username}!')
             
-            # Redirect to next page if specified, otherwise home
-            next_page = request.GET.get('next', 'home')
-            return redirect(next_page)
+            # Redirect based on user type
+            if user.user_type == 'farmer':
+                # Redirect farmers to their dashboard
+                next_page = request.GET.get('next', 'farmers:dashboard')
+                return redirect(next_page)
+            else:
+                # Redirect other users to home or next page
+                next_page = request.GET.get('next', 'home')
+                return redirect(next_page)
         else:
             messages.error(request, 'Invalid username/email or password.')
     else:

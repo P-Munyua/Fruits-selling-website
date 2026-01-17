@@ -1,0 +1,950 @@
+<!-- orders/templates/orders/quick_bulk_order.html -->
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Quick Bulk Order - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-green: #2e7d32;
+        --light-green: #4caf50;
+        --dark-green: #1b5e20;
+        --cream: #f9f9f9;
+        --light-gray: #f5f5f5;
+        --medium-gray: #e0e0e0;
+        --dark-gray: #666666;
+        --white: #ffffff;
+        --text-dark: #333333;
+        --purple: #8b5cf6;
+        --purple-dark: #7c3aed;
+    }
+
+    .quick-order-container {
+        background: var(--white);
+        min-height: calc(100vh - 200px);
+        padding-bottom: 2rem;
+    }
+
+    /* Page Header */
+    .page-header {
+        background: linear-gradient(135deg, var(--primary-green) 0%, var(--dark-green) 100%);
+        color: var(--white);
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        border-radius: 0 0 12px 12px;
+    }
+
+    .page-title {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-subtitle {
+        opacity: 0.9;
+        font-size: 1rem;
+        margin-bottom: 0;
+    }
+
+    /* Layout */
+    .order-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+
+    @media (min-width: 1024px) {
+        .order-layout {
+            flex-direction: row;
+        }
+    }
+
+    /* Main Form */
+    .order-form-container {
+        flex: 1;
+    }
+
+    .order-card {
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid var(--medium-gray);
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: var(--light-green);
+        color: var(--white);
+        padding: 1.5rem;
+    }
+
+    .card-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* Form Elements */
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-label .required {
+        color: #dc2626;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--medium-gray);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        background: var(--white);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    }
+
+    .form-textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--medium-gray);
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        resize: vertical;
+        min-height: 150px;
+        font-family: 'Courier New', monospace;
+        line-height: 1.6;
+    }
+
+    .form-textarea:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    }
+
+    .help-text {
+        display: block;
+        font-size: 0.85rem;
+        color: var(--dark-gray);
+        margin-top: 0.25rem;
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        gap: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: var(--white);
+    }
+
+    .btn-primary:hover {
+        background: var(--dark-green);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--light-gray);
+        color: var(--text-dark);
+        border: 1px solid var(--medium-gray);
+    }
+
+    .btn-secondary:hover {
+        background: var(--medium-gray);
+    }
+
+    .btn-purple {
+        background: var(--purple);
+        color: var(--white);
+    }
+
+    .btn-purple:hover {
+        background: var(--purple-dark);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+        .sidebar {
+            width: 18rem;
+            flex-shrink: 0;
+        }
+    }
+
+    .sidebar-content {
+        background: var(--white);
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        border: 1px solid var(--medium-gray);
+        padding: 0;
+        position: sticky;
+        top: 6rem;
+    }
+
+    .sidebar-section {
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .sidebar-section:last-child {
+        border-bottom: none;
+    }
+
+    .sidebar-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Product List */
+    .product-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .product-item {
+        padding: 0.75rem;
+        border: 1px solid var(--medium-gray);
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+        background: var(--white);
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .product-item:hover {
+        border-color: var(--primary-green);
+        background: var(--light-gray);
+        transform: translateX(4px);
+    }
+
+    .product-item.active {
+        border-color: var(--primary-green);
+        background: rgba(46, 125, 50, 0.1);
+    }
+
+    .product-name {
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.25rem;
+        font-size: 0.95rem;
+    }
+
+    .product-details {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .product-price {
+        font-weight: 600;
+        color: var(--primary-green);
+        font-size: 0.9rem;
+    }
+
+    .product-stock {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+    }
+
+    .stock-available {
+        color: #16a34a;
+    }
+
+    .stock-low {
+        color: #d97706;
+    }
+
+    .stock-out {
+        color: #dc2626;
+    }
+
+    /* Instructions */
+    .instructions-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .instructions-list li {
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--light-gray);
+        color: var(--dark-gray);
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .instructions-list li:last-child {
+        border-bottom: none;
+    }
+
+    .instructions-list li i {
+        color: var(--primary-green);
+        margin-top: 0.25rem;
+        flex-shrink: 0;
+    }
+
+    /* Example Format */
+    .example-box {
+        background: #f8f9fa;
+        border: 1px solid var(--medium-gray);
+        border-radius: 8px;
+        padding: 1rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        color: var(--text-dark);
+        white-space: pre-wrap;
+        margin-top: 1rem;
+    }
+
+    /* Quick Add Buttons */
+    .quick-add-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 1rem;
+    }
+
+    .quick-add-btn {
+        padding: 0.5rem 1rem;
+        background: var(--light-gray);
+        border: 1px solid var(--medium-gray);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .quick-add-btn:hover {
+        background: var(--medium-gray);
+    }
+
+    /* Alerts */
+    .alert {
+        padding: 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.5rem;
+        border: 1px solid transparent;
+    }
+
+    .alert-info {
+        background: #dbeafe;
+        border-color: #93c5fd;
+        color: #1e40af;
+    }
+
+    .alert-success {
+        background: #dcfce7;
+        border-color: #86efac;
+        color: #166534;
+    }
+
+    .alert-warning {
+        background: #fef3c7;
+        border-color: #fcd34d;
+        color: #92400e;
+    }
+
+    /* Order Summary */
+    .order-summary {
+        background: var(--cream);
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+        border: 1px solid var(--medium-gray);
+    }
+
+    .summary-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--light-gray);
+        color: var(--dark-gray);
+    }
+
+    .summary-item:last-child {
+        border-bottom: none;
+    }
+
+    .summary-total {
+        font-weight: 700;
+        color: var(--text-dark);
+        font-size: 1.1rem;
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 2px solid var(--medium-gray);
+    }
+
+    /* Utility Classes */
+    .text-center {
+        text-align: center;
+    }
+
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-3 { margin-bottom: 1rem; }
+    .w-full { width: 100%; }
+
+    /* Preview Box */
+    .preview-box {
+        background: #f8f9fa;
+        border: 1px dashed var(--medium-gray);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-top: 1rem;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .preview-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.25rem 0;
+        font-size: 0.9rem;
+    }
+
+    /* Loading Spinner */
+    .loading-spinner {
+        display: none;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem;
+    }
+
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border: 4px solid var(--light-gray);
+        border-top: 4px solid var(--primary-green);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+
+<div class="quick-order-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container mx-auto px-4">
+            <h1 class="page-title">
+                <i class="fas fa-bolt"></i> Quick Bulk Order
+            </h1>
+            <p class="page-subtitle">Quickly add multiple products to your order using a simple text format</p>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4">
+        <!-- Messages -->
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% else %}info-circle{% endif %} mr-2"></i>
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="order-layout">
+            <!-- Main Form -->
+            <div class="order-form-container">
+                <div class="order-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-edit"></i> Enter Your Order
+                        </h2>
+                    </div>
+                    
+                    <div class="card-body">
+                        <form method="post" id="quickOrderForm">
+                            {% csrf_token %}
+                            
+                            <!-- Order Notes -->
+                            <div class="form-group">
+                                <label class="form-label">Order Notes <span class="required">*</span></label>
+                                <textarea name="notes" class="form-control" 
+                                          rows="2" 
+                                          placeholder="e.g., Urgent delivery needed, Special instructions..."></textarea>
+                                <small class="help-text">Optional notes for this order</small>
+                            </div>
+
+                            <!-- Products Entry -->
+                            <div class="form-group">
+                                <label class="form-label">Products <span class="required">*</span></label>
+                                <textarea name="products_data" id="productsData" class="form-textarea" 
+                                          rows="8" 
+                                          placeholder="Enter products in this format:
+Tomatoes:10
+Onions:5
+Kale (Sukuma Wiki):3
+Carrots:2
+
+Or use commas:
+Tomatoes:10, Onions:5, Kale:3"></textarea>
+                                <small class="help-text">Enter one product per line or separate with commas. Format: Product Name:Quantity</small>
+                                
+                                <!-- Preview -->
+                                <div id="previewContainer" class="preview-box" style="display: none;">
+                                    <h4 class="summary-title">Preview</h4>
+                                    <div id="previewItems"></div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Add Buttons -->
+                            <div class="quick-add-buttons">
+                                <button type="button" class="quick-add-btn" onclick="addProduct('Tomatoes', 5)">
+                                    <i class="fas fa-plus"></i> Tomatoes:5
+                                </button>
+                                <button type="button" class="quick-add-btn" onclick="addProduct('Onions', 3)">
+                                    <i class="fas fa-plus"></i> Onions:3
+                                </button>
+                                <button type="button" class="quick-add-btn" onclick="addProduct('Kale', 2)">
+                                    <i class="fas fa-plus"></i> Kale:2
+                                </button>
+                                <button type="button" class="quick-add-btn" onclick="addProduct('Carrots', 4)">
+                                    <i class="fas fa-plus"></i> Carrots:4
+                                </button>
+                                <button type="button" class="quick-add-btn" onclick="clearProducts()">
+                                    <i class="fas fa-trash"></i> Clear All
+                                </button>
+                                <button type="button" class="quick-add-btn" onclick="previewProducts()">
+                                    <i class="fas fa-eye"></i> Preview
+                                </button>
+                            </div>
+
+                            <!-- Order Summary -->
+                            <div class="order-summary">
+                                <h4 class="summary-title">
+                                    <i class="fas fa-receipt"></i> Order Summary
+                                </h4>
+                                <div class="summary-item">
+                                    <span>Estimated Items:</span>
+                                    <span id="estimatedItems">0</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span>Estimated Total:</span>
+                                    <span id="estimatedTotal">KES 0.00</span>
+                                </div>
+                                <div class="summary-item summary-total">
+                                    <span>Order Status:</span>
+                                    <span id="orderStatus">Pending</span>
+                                </div>
+                            </div>
+
+                            <!-- Form Actions -->
+                            <div class="btn-group mt-3">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-check"></i> Create Order
+                                </button>
+                                <a href="{% url 'orders:bulk_upload' %}" class="btn btn-purple">
+                                    <i class="fas fa-upload"></i> CSV Upload
+                                </a>
+                                <a href="{% url 'products:shop' %}" class="btn btn-secondary">
+                                    <i class="fas fa-shopping-cart"></i> Back to Shop
+                                </a>
+                            </div>
+
+                            <!-- Loading Spinner -->
+                            <div id="loadingSpinner" class="loading-spinner">
+                                <div class="spinner"></div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-content">
+                    <!-- Available Products -->
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">
+                            <i class="fas fa-box"></i> Available Products
+                        </h3>
+                        <div class="product-list">
+                            {% for product in products %}
+                            <div class="product-item" onclick="addProductFromList('{{ product.name|escapejs }}')">
+                                <div class="product-name">{{ product.name }}</div>
+                                <div class="product-details">
+                                    <span class="product-price">KES {{ product.price }}</span>
+                                    <span class="product-stock {% if product.inventory.is_out_of_stock %}stock-out{% elif product.inventory.is_low_stock %}stock-low{% else %}stock-available{% endif %}">
+                                        {% if product.inventory %}
+                                            {% if product.inventory.is_out_of_stock %}
+                                            Out of stock
+                                            {% elif product.inventory.is_low_stock %}
+                                            Low stock: {{ product.inventory.quantity }}
+                                            {% else %}
+                                            In stock: {{ product.inventory.quantity }}
+                                            {% endif %}
+                                        {% else %}
+                                            Available
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="text-center">
+                                <i class="fas fa-box-open text-gray-300 text-2xl mb-2"></i>
+                                <p class="text-gray-500">No products available</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Instructions -->
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">
+                            <i class="fas fa-info-circle"></i> How to Order
+                        </h3>
+                        <ul class="instructions-list">
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Enter products in "Product Name:Quantity" format</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Use exact product names from the list</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>One product per line or separate with commas</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Click products on the left to add them quickly</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Preview your order before submitting</span>
+                            </li>
+                        </ul>
+
+                        <!-- Example Format -->
+                        <h4 class="sidebar-title mt-3">
+                            <i class="fas fa-code"></i> Example Format
+                        </h4>
+                        <div class="example-box">
+Tomatoes:10
+Onions:5
+Kale (Sukuma Wiki):3
+Carrots:2
+Cabbage:1
+Spinach:2</div>
+                    </div>
+
+                    <!-- Quick Tips -->
+                    <div class="sidebar-section">
+                        <h3 class="sidebar-title">
+                            <i class="fas fa-lightbulb"></i> Quick Tips
+                        </h3>
+                        <div class="alert alert-info">
+                            <i class="fas fa-bolt mr-2"></i>
+                            <strong>Need to order many items?</strong>
+                            <p class="mt-2 mb-0">Use our <a href="{% url 'orders:bulk_upload' %}" class="font-bold">CSV Upload</a> feature for large orders!</p>
+                        </div>
+                        <div class="alert alert-success">
+                            <i class="fas fa-history mr-2"></i>
+                            <strong>Save time!</strong>
+                            <p class="mt-2 mb-0">Your previous orders are saved for quick reordering.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Product data from Django
+    const productData = {
+        {% for product in products %}
+        "{{ product.name|escapejs }}": {
+            id: {{ product.id }},
+            name: "{{ product.name|escapejs }}",
+            price: {{ product.price }},
+            unit: "{{ product.unit|escapejs }}",
+            stock: {% if product.inventory %}{{ product.inventory.quantity }}{% else %}999{% endif %},
+            isOutOfStock: {% if product.inventory.is_out_of_stock %}true{% else %}false{% endif %}
+        },
+        {% endfor %}
+    };
+
+    // Add product to textarea
+    function addProduct(productName, quantity = 1) {
+        const textarea = document.getElementById('productsData');
+        const currentValue = textarea.value.trim();
+        const newEntry = `${productName}:${quantity}`;
+        
+        if (currentValue === '') {
+            textarea.value = newEntry;
+        } else {
+            // Check if product already exists
+            const lines = currentValue.split('\n').filter(line => line.trim() !== '');
+            let found = false;
+            let newLines = lines.map(line => {
+                if (line.includes(':')) {
+                    const [name, qty] = line.split(':').map(s => s.trim());
+                    if (name.toLowerCase() === productName.toLowerCase()) {
+                        found = true;
+                        const newQty = parseInt(qty) + quantity;
+                        return `${name}:${newQty}`;
+                    }
+                }
+                return line;
+            });
+            
+            if (!found) {
+                newLines.push(newEntry);
+            }
+            
+            textarea.value = newLines.join('\n');
+        }
+        textarea.focus();
+        updatePreview();
+    }
+
+    // Add product from list
+    function addProductFromList(productName) {
+        // Highlight the clicked product
+        document.querySelectorAll('.product-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        event.currentTarget.classList.add('active');
+        
+        // Add to textarea
+        addProduct(productName, 1);
+        
+        // Remove highlight after 1 second
+        setTimeout(() => {
+            event.currentTarget.classList.remove('active');
+        }, 1000);
+    }
+
+    // Clear all products
+    function clearProducts() {
+        if (confirm('Are you sure you want to clear all products?')) {
+            document.getElementById('productsData').value = '';
+            document.getElementById('previewContainer').style.display = 'none';
+            updateEstimatedTotals();
+        }
+    }
+
+    // Preview products
+    function previewProducts() {
+        const productsData = document.getElementById('productsData').value.trim();
+        if (!productsData) {
+            alert('Please enter some products first.');
+            return;
+        }
+        updatePreview();
+        document.getElementById('previewContainer').style.display = 'block';
+    }
+
+    // Update preview
+    function updatePreview() {
+        const productsData = document.getElementById('productsData').value.trim();
+        const previewItems = document.getElementById('previewItems');
+        let items = [];
+        let total = 0;
+        let estimatedCount = 0;
+        
+        if (productsData) {
+            // Parse products
+            const lines = productsData.split('\n').filter(line => line.trim() !== '');
+            lines.forEach(line => {
+                if (line.includes(':')) {
+                    const [productName, quantityStr] = line.split(':').map(s => s.trim());
+                    const quantity = parseInt(quantityStr) || 0;
+                    
+                    if (quantity > 0) {
+                        // Find product
+                        let foundProduct = null;
+                        for (const [name, data] of Object.entries(productData)) {
+                            if (name.toLowerCase().includes(productName.toLowerCase()) || 
+                                productName.toLowerCase().includes(name.toLowerCase())) {
+                                foundProduct = data;
+                                break;
+                            }
+                        }
+                        
+                        if (foundProduct) {
+                            const itemTotal = foundProduct.price * quantity;
+                            total += itemTotal;
+                            estimatedCount += quantity;
+                            
+                            items.push(`
+                                <div class="preview-item">
+                                    <span>${foundProduct.name} x${quantity}</span>
+                                    <span>KES ${itemTotal.toFixed(2)}</span>
+                                </div>
+                            `);
+                        }
+                    }
+                }
+            });
+        }
+        
+        previewItems.innerHTML = items.join('');
+        updateEstimatedTotals(estimatedCount, total);
+    }
+
+    // Update estimated totals
+    function updateEstimatedTotals(count = 0, total = 0) {
+        document.getElementById('estimatedItems').textContent = count;
+        document.getElementById('estimatedTotal').textContent = `KES ${total.toFixed(2)}`;
+    }
+
+    // Form validation
+    document.getElementById('quickOrderForm').addEventListener('submit', function(e) {
+        const productsData = document.getElementById('productsData').value.trim();
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        
+        if (!productsData) {
+            e.preventDefault();
+            alert('Please enter at least one product.');
+            return;
+        }
+        
+        // Validate format
+        const lines = productsData.split('\n').filter(line => line.trim() !== '');
+        let hasValidLine = false;
+        let errorMessages = [];
+        
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+            if (line && line.includes(':')) {
+                hasValidLine = true;
+                const [productName, quantityStr] = line.split(':').map(s => s.trim());
+                
+                // Validate quantity
+                const quantity = parseInt(quantityStr);
+                if (isNaN(quantity) || quantity <= 0) {
+                    errorMessages.push(`Line ${i + 1}: Invalid quantity "${quantityStr}"`);
+                    continue;
+                }
+                
+                // Check if product exists
+                let foundProduct = null;
+                for (const [name, data] of Object.entries(productData)) {
+                    if (name.toLowerCase().includes(productName.toLowerCase()) || 
+                        productName.toLowerCase().includes(name.toLowerCase())) {
+                        foundProduct = data;
+                        break;
+                    }
+                }
+                
+                if (!foundProduct) {
+                    errorMessages.push(`Line ${i + 1}: Product "${productName}" not found`);
+                } else if (foundProduct.isOutOfStock) {
+                    errorMessages.push(`Line ${i + 1}: "${foundProduct.name}" is out of stock`);
+                } else if (quantity > foundProduct.stock) {
+                    errorMessages.push(`Line ${i + 1}: Only ${foundProduct.stock} units available of "${foundProduct.name}"`);
+                }
+            }
+        }
+        
+        if (!hasValidLine) {
+            e.preventDefault();
+            alert('Please use the format: product_name:quantity (e.g., Tomatoes:10)');
+            return;
+        }
+        
+        if (errorMessages.length > 0) {
+            e.preventDefault();
+            alert('Please fix the following errors:\n\n' + errorMessages.join('\n'));
+            return;
+        }
+        
+        // Show loading spinner
+        loadingSpinner.style.display = 'flex';
+        document.querySelector('#quickOrderForm button[type="submit"]').disabled = true;
+    });
+
+    // Auto-update preview when typing
+    let previewTimeout;
+    document.getElementById('productsData').addEventListener('input', function() {
+        clearTimeout(previewTimeout);
+        previewTimeout = setTimeout(updatePreview, 500);
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        updateEstimatedTotals();
+        
+        // Add some example data if textarea is empty
+        const textarea = document.getElementById('productsData');
+        if (!textarea.value.trim()) {
+            textarea.value = "Tomatoes:5\nOnions:3\nKale:2";
+            updatePreview();
+        }
+    });
+</script>
+{% endblock %}

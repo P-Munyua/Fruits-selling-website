@@ -27,3 +27,37 @@ def generate_invoice_pdf(order):
 
 
 
+
+# orders/utils.py
+
+def calculate_shipping_cost(order):
+    """Calculate shipping cost based on order total or items"""
+    # Simple implementation - adjust as needed
+    if order.subtotal > 5000:
+        return 0  # Free shipping for large orders
+    elif order.subtotal > 2000:
+        return 200
+    else:
+        return 500
+
+
+
+# orders/utils.py - Fix the get_customer_info function
+
+def get_customer_info(customer):
+    """Safely get customer information with fallbacks"""
+    shipping_address = getattr(customer, 'shipping_address', '') or ''
+    
+    # Get billing_address safely
+    billing_address = getattr(customer, 'billing_address', '')
+    if not billing_address:
+        billing_address = shipping_address  # Fallback to shipping address
+    
+    return {
+        'phone': getattr(customer, 'phone_number', '') or getattr(customer, 'phone', '') or '',
+        'shipping_address': shipping_address,
+        'billing_address': billing_address,
+        'first_name': customer.first_name or customer.username,
+        'last_name': customer.last_name or '',
+        'email': customer.email,
+    }

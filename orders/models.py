@@ -70,6 +70,8 @@ class Order(models.Model):
         ('mpesa', 'M-Pesa'),
         ('card', 'Credit/Debit Card'),
         ('cash', 'Cash on Delivery'),
+        ('bank_transfer', 'Bank Transfer'),
+        ('cheque', 'Cheque'),
     )
 
     # User and order information
@@ -99,10 +101,6 @@ class Order(models.Model):
     # Status and tracking
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     payment_status = models.BooleanField(default=False)
-    is_approved = models.BooleanField(default=False)
-    approved_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, 
-                                   null=True, blank=True, related_name='approved_orders')
-    approved_at = models.DateTimeField(null=True, blank=True)
     
     # Shipping information
     tracking_number = models.CharField(max_length=50, blank=True, null=True)
@@ -118,31 +116,14 @@ class Order(models.Model):
 
     class Meta:
         ordering = ['-created_at']
-        permissions = [
-            ("can_approve_orders", "Can approve orders"),
-            ("can_process_orders", "Can process orders"),
-            ("can_view_reports", "Can view order reports"),
-        ]
     
     @property
     def items_total(self):
         return sum(item.total_price for item in self.items.all())
     
     @property
-    def can_be_approved(self):
-        return self.status == 'pending' and self.payment_status
-    
-    @property
     def can_be_processed(self):
-        return self.status in ['confirmed', 'processing'] and self.is_approved
-
-    is_approved = models.BooleanField(default=False)
-    approved_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank=True, related_name='approved_orders')
-    approved_at = models.DateTimeField(null=True, blank=True)
-    
-    @property
-    def can_be_approved(self):
-        return self.status == 'pending' and not self.is_approved
+        return self.status in ['confirmed', 'processing']
 
 class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')
@@ -179,3 +160,81 @@ class CartItem(models.Model):
         return self.product.price * self.quantity
 
 
+
+
+# orders/models.py - Add these models
+
+class BulkOrderTemplate(models.Model):
+    """Template for bulk orders with multiple clients/products"""
+    name = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='bulk_order_templates'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return self.name
+
+class BulkOrderItem(models.Model):
+    """Individual items in a bulk order"""
+    template = models.ForeignKey(
+        BulkOrderTemplate,
+        on_delete=models.CASCADE,
+        related_name='items'
+    )
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(default=1)
+    
+    class Meta:
+        unique_together = ['template', 'product']
+    
+    def __str__(self):
+        return f"{self.product.name} - {self.quantity}"
+    
+    @property
+    def total_price(self):
+        return self.product.price * self.quantity
+
+class BulkOrderSubmission(models.Model):
+    """Record of a bulk order submission"""
+    STATUS_CHOICES = (
+        ('pending', 'Pending Processing'),
+        ('processing', 'Processing Orders'),
+        ('completed', 'Completed'),
+        ('failed', 'Failed'),
+        ('partial', 'Partially Completed'),
+    )
+    
+    name = models.CharField(max_length=200, help_text="Name for this bulk order batch")
+    template = models.ForeignKey(
+        BulkOrderTemplate,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='submissions'
+    )
+    file = models.FileField(upload_to='bulk_orders/%Y/%m/%d/', null=True, blank=True)
+    total_orders_created = models.PositiveIntegerField(default=0)
+    total_items_processed = models.PositiveIntegerField(default=0)
+    total_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='bulk_order_submissions'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    
+    def __str__(self):
+        return f"{self.name} - {self.created_at.strftime('%Y-%m-%d')}"
+    
+    def get_success_rate(self):
+        if self.total_items_processed > 0:
+            return (self.total_orders_created / self.total_items_processed) * 100
+        return 0

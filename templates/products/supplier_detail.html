@@ -1,0 +1,157 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ supplier.name }} - Veg Galore Africa{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0"><i class="fas fa-truck mr-2"></i>{{ supplier.name }}</h4>
+                    <span class="badge {% if supplier.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                        {{ supplier.is_active|yesno:"Active,Inactive" }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Contact Information</h5>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="40%">Contact Person:</th>
+                                    <td>{{ supplier.contact_person|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Phone:</th>
+                                    <td>{{ supplier.phone|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ supplier.email|default:"Not specified" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Address:</th>
+                                    <td>{{ supplier.address|default:"Not specified"|linebreaks }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Purchase Statistics</h5>
+                            <table class="table table-sm table-borderless">
+                                <tr>
+                                    <th width="60%">Total Purchases:</th>
+                                    <td>{{ purchase_stats.total_purchases|default:0 }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Total Amount:</th>
+                                    <td class="h5 text-success">KES {{ purchase_stats.total_amount|default:0|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Average Purchase:</th>
+                                    <td>KES {{ purchase_stats.avg_purchase|default:0|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Status:</th>
+                                    <td>
+                                        <form method="post" action="{% url 'products:toggle_supplier_status' supplier.id %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-{% if supplier.is_active %}danger{% else %}success{% endif %}">
+                                                {{ supplier.is_active|yesno:"Deactivate,Activate" }}
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    {% if supplier.description %}
+                    <div class="mt-3">
+                        <h5>Description</h5>
+                        <p class="text-muted">{{ supplier.description|linebreaks }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'products:supplier_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left mr-2"></i>Back to Suppliers
+                        </a>
+                        <div>
+                            <a href="{% url 'products:update_supplier' supplier.id %}" class="btn btn-warning">
+                                <i class="fas fa-edit mr-2"></i>Edit Supplier
+                            </a>
+                            <a href="{% url 'products:create_purchase' %}" class="btn btn-primary">
+                                <i class="fas fa-cart-plus mr-2"></i>New Purchase
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Quick Actions -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-bolt mr-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'products:create_purchase' %}" class="btn btn-primary">
+                            <i class="fas fa-cart-plus mr-2"></i>Create Purchase
+                        </a>
+                        <a href="{% url 'products:update_supplier' supplier.id %}" class="btn btn-outline-warning">
+                            <i class="fas fa-edit mr-2"></i>Edit Supplier
+                        </a>
+                        <form method="post" action="{% url 'products:toggle_supplier_status' supplier.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-{% if supplier.is_active %}outline-danger{% else %}outline-success{% endif %} w-100">
+                                <i class="fas fa-{% if supplier.is_active %}times{% else %}check{% endif %} mr-2"></i>
+                                {{ supplier.is_active|yesno:"Deactivate,Activate" }} Supplier
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Purchases -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-history mr-2"></i>Recent Purchases</h5>
+                </div>
+                <div class="card-body">
+                    {% if purchases %}
+                        {% for purchase in purchases %}
+                        <div class="border-bottom pb-2 mb-2">
+                            <div class="d-flex justify-content-between">
+                                <strong>#{{ purchase.id }}</strong>
+                                <span class="text-success">KES {{ purchase.total_amount|floatformat:2 }}</span>
+                            </div>
+                            <small class="text-muted">{{ purchase.purchase_date }}</small>
+                            <br>
+                            <a href="{% url 'products:purchase_detail' purchase.id %}" class="btn btn-sm btn-outline-primary mt-1">
+                                View Details
+                            </a>
+                        </div>
+                        {% endfor %}
+                        {% if total_purchases_count > 10 %}
+                        <div class="text-center mt-2">
+                            <a href="{% url 'products:purchase_list' %}?supplier={{ supplier.id }}" class="btn btn-sm btn-outline-secondary">
+                                View All {{ total_purchases_count }} Purchases
+                            </a>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-muted text-center">No purchases yet</p>
+                        <a href="{% url 'products:create_purchase' %}" class="btn btn-primary btn-sm w-100">
+                            Create First Purchase
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'farmers/base.html' %}
+{% load static %}
+
+{% block title %}Harvests - Farmer Portal{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0">Your Harvests</h2>
+    <a href="{% url 'farmers:add_harvest' %}" class="btn btn-success">
+        <i class="fas fa-plus me-1"></i> Add Harvest
+    </a>
+</div>
+
+<div class="card dashboard-card">
+    <div class="card-header bg-white">
+        <ul class="nav nav-tabs card-header-tabs">
+            <li class="nav-item">
+                <a class="nav-link active" href="#upcoming" data-bs-toggle="tab">Upcoming</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#all" data-bs-toggle="tab">All Harvests</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="#completed" data-bs-toggle="tab">Completed</a>
+            </li>
+        </ul>
+    </div>
+    
+    <div class="card-body">
+        <div class="tab-content">
+            <!-- Upcoming Harvests -->
+            <div class="tab-pane fade show active" id="upcoming">
+                {% with harvests=farmer.harvests.filter_upcoming %}
+                {% if harvests %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Harvest Date</th>
+                                <th>Volume</th>
+                                <th>Location</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for harvest in harvests %}
+                            <tr>
+                                <td>
+                                    <strong>{{ harvest.product_name }}</strong>
+                                    {% if harvest.product_variety %}
+                                    <br><small class="text-muted">{{ harvest.product_variety }}</small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ harvest.harvest_date }}<br>
+                                    <small class="{% if harvest.days_until_harvest <= 3 %}text-warning{% else %}text-success{% endif %}">
+                                        {% if harvest.days_until_harvest == 0 %}
+                                        <strong>Today!</strong>
+                                        {% else %}
+                                        {{ harvest.days_until_harvest }} days
+                                        {% endif %}
+                                    </small>
+                                </td>
+                                <td>{{ harvest.expected_volume }} kg</td>
+                                <td>{{ harvest.location }}</td>
+                                <td>
+                                    <span class="badge {% if harvest.status == 'completed' %}bg-success{% elif harvest.status == 'in_progress' %}bg-warning{% else %}bg-primary{% endif %}">
+                                        {{ harvest.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="#" class="btn btn-outline-primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-outline-success" title="Mark Complete">
+                                            <i class="fas fa-check"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No upcoming harvests</h5>
+                    <p class="text-muted">Add your first harvest to get started</p>
+                    <a href="{% url 'farmers:add_harvest' %}" class="btn btn-success">Add Harvest</a>
+                </div>
+                {% endif %}
+                {% endwith %}
+            </div>
+            
+            <!-- All Harvests -->
+            <div class="tab-pane fade" id="all">
+                {% if harvests %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Harvest Date</th>
+                                <th>Volume</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for harvest in harvests %}
+                            <tr>
+                                <td>{{ harvest.product_name }}</td>
+                                <td>{{ harvest.harvest_date }}</td>
+                                <td>{{ harvest.expected_volume }} kg</td>
+                                <td>
+                                    <span class="badge {% if harvest.status == 'completed' %}bg-success{% elif harvest.status == 'in_progress' %}bg-warning{% else %}bg-primary{% endif %}">
+                                        {{ harvest.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>{{ harvest.created_at|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-seedling fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No harvests yet</h5>
+                    <a href="{% url 'farmers:add_harvest' %}" class="btn btn-success">Add Your First Harvest</a>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- In the completed tab section, replace the entire section with: -->
+<div class="tab-pane fade" id="completed">
+    {% with completed=harvests %}
+        {% if completed %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Harvest Date</th>
+                            <th>Volume</th>
+                            <th>Completed On</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for harvest in completed %}
+                            {% if harvest.status == 'completed' %}
+                            <tr>
+                                <td>{{ harvest.product_name }}</td>
+                                <td>{{ harvest.harvest_date }}</td>
+                                <td>{{ harvest.expected_volume }} kg</td>
+                                <td>{{ harvest.updated_at|date:"M d, Y" }}</td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-check-circle fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No completed harvests</h5>
+                <p class="text-muted">Complete your first harvest to see it here</p>
+            </div>
+        {% endif %}
+    {% endwith %}
+</div>
+    </div>
+</div>
+{% endblock %}

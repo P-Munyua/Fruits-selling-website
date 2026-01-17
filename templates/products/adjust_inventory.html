@@ -1,0 +1,148 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block title %}Adjust Inventory - {{ product.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-exchange-alt mr-2"></i>Adjust Inventory</h4>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-thumbnail mb-3" style="max-height: 150px;">
+                        {% else %}
+                            <div class="bg-light rounded d-flex align-items-center justify-content-center mb-3" style="height: 150px;">
+                                <i class="fas fa-image fa-2x text-muted"></i>
+                            </div>
+                        {% endif %}
+                        <h5>{{ product.get_full_name }}</h5>
+                        <p class="text-muted">Current Stock: <strong>{{ inventory.quantity }}</strong> {{ product.unit }}</p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="form-group">
+                            <label class="form-label">Adjustment Type *</label>
+                            <div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="adjustment_type" id="add" value="add" checked>
+                                    <label class="form-check-label" for="add">
+                                        <i class="fas fa-plus text-success mr-1"></i>Add Stock
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="adjustment_type" id="remove" value="remove">
+                                    <label class="form-check-label" for="remove">
+                                        <i class="fas fa-minus text-danger mr-1"></i>Remove Stock
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="quantity" class="form-label">Quantity *</label>
+                            <input type="number" class="form-control" id="quantity" name="quantity" 
+                                   min="1" required>
+                            <small class="form-text text-muted">Enter the quantity to add or remove</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reason" class="form-label">Reason for Adjustment *</label>
+                            <select class="form-control" id="reason" name="reason" required>
+                                <option value="">Select a reason...</option>
+                                <option value="damaged">Damaged Goods</option>
+                                <option value="return">Customer Return</option>
+                                <option value="theft">Theft/Loss</option>
+                                <option value="expired">Expired Products</option>
+                                <option value="count_error">Stock Count Error</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" id="custom-reason" style="display: none;">
+                            <label for="custom_reason" class="form-label">Custom Reason</label>
+                            <input type="text" class="form-control" id="custom_reason" name="custom_reason">
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            This will adjust the current stock level. Use this for returns, damages, or corrections.
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'products:inventory_dashboard' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left mr-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-check mr-2"></i>Apply Adjustment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        border-color: #82ae46;
+        box-shadow: 0 0 0 0.2rem rgba(130, 174, 70, 0.25);
+    }
+    
+    .card {
+        border: none;
+        border-radius: 10px;
+    }
+    
+    .card-header {
+        border-radius: 10px 10px 0 0 !important;
+        background-color: #82ae46 !important;
+    }
+    
+    .btn-primary {
+        background-color: #82ae46;
+        border-color: #82ae46;
+    }
+    
+    .btn-primary:hover {
+        background-color: #6d953a;
+        border-color: #6d953a;
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        // Show custom reason field when "other" is selected
+        $('#reason').change(function() {
+            if ($(this).val() === 'other') {
+                $('#custom-reason').show();
+                $('#custom_reason').prop('required', true);
+            } else {
+                $('#custom-reason').hide();
+                $('#custom_reason').prop('required', false);
+            }
+        });
+        
+        // Validate removal doesn't exceed current stock
+        $('form').submit(function() {
+            const adjustmentType = $('input[name="adjustment_type"]:checked').val();
+            const quantity = parseInt($('#quantity').val());
+            const currentStock = {{ inventory.quantity }};
+            
+            if (adjustmentType === 'remove' && quantity > currentStock) {
+                alert('Cannot remove more than available stock. Current stock: ' + currentStock);
+                return false;
+            }
+            
+            return true;
+        });
+    });
+</script>
+{% endblock %}
