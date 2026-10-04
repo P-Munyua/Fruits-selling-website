@@ -14,6 +14,7 @@ urlpatterns = [
     path('payments/', include('payments.urls')),
     path('farmers/', include('farmers.urls')),
     path('kyc/', include('kyc.urls')),
+    path('quickbooks/', include('quickbooks_sync.urls')), 
 ]
 
 if settings.DEBUG:

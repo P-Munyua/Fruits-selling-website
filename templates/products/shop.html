@@ -6,999 +6,350 @@
 {% block content %}
 <style>
     :root {
-        --primary-green: #2e7d32;
-        --light-green: #4caf50;
-        --dark-green: #1b5e20;
-        --cream: #f9f9f9;
-        --light-gray: #f5f5f5;
-        --medium-gray: #e0e0e0;
-        --dark-gray: #666666;
-        --white: #ffffff;
-        --text-dark: #333333;
-    }
-
-    .shop-container {
-        background: var(--white);
-        min-height: calc(100vh - 200px); /* Ensure space above footer */
-        padding-bottom: 2rem; /* Add padding at bottom */
-    }
-
-    /* Page Header */
-    .page-header {
-        margin-bottom: 2rem;
-    }
-
-    .page-title {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--text-dark);
-        margin-bottom: 0.5rem;
-    }
-
-    .page-subtitle {
-        color: var(--dark-gray);
-        font-size: 1rem;
-    }
-
-    /* Layout */
-    .shop-layout {
-        display: flex;
-        flex-direction: column;
-        gap: 2rem;
-        min-height: calc(100vh - 300px); /* Ensure proper spacing */
-    }
-
-    @media (min-width: 1024px) {
-        .shop-layout {
-            flex-direction: row;
-        }
-    }
-
-    /* Sidebar */
-    .sidebar {
-        width: 100%;
-    }
-
-    @media (min-width: 1024px) {
-        .sidebar {
-            width: 16rem;
-            flex-shrink: 0;
-        }
-    }
-
-    .sidebar-content {
-        background: var(--white);
-        border-radius: 8px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        border: 1px solid var(--medium-gray);
-        padding: 1.25rem;
-        position: sticky;
-        top: 6rem;
-    }
-
-    .sidebar-section {
-        margin-bottom: 1.5rem;
-        padding-bottom: 1.5rem;
-        border-bottom: 1px solid var(--medium-gray);
-    }
-
-    .sidebar-section:last-child {
-        border-bottom: none;
-        margin-bottom: 0;
-        padding-bottom: 0;
-    }
-
-    .sidebar-title {
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--text-dark);
-        margin-bottom: 0.75rem;
-    }
-
-    /* Categories */
-    .category-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-
-    .category-item {
-        margin-bottom: 0.5rem;
-    }
-
-    .category-link {
-        display: block;
-        padding: 0.5rem 0.75rem;
-        border-radius: 6px;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        color: var(--text-dark);
-        border: 1px solid transparent;
-        font-size: 0.9rem;
-    }
-
-    .category-link:hover {
-        background: var(--light-gray);
-    }
-
-    .category-link.active {
-        background: var(--primary-green);
-        color: var(--white);
-        border-color: var(--primary-green);
-    }
-
-    /* Form Elements */
-    .form-group {
-        margin-bottom: 1rem;
-    }
-
-    .form-label {
-        display: block;
-        font-size: 0.8rem;
-        color: var(--dark-gray);
-        margin-bottom: 0.5rem;
-    }
-
-    .form-input {
-        width: 100%;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--medium-gray);
-        border-radius: 6px;
-        font-size: 0.85rem;
-        transition: all 0.3s ease;
-    }
-
-    .form-input:focus {
-        outline: none;
-        border-color: var(--primary-green);
-        box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.1);
-    }
-
-    .form-select {
-        width: 100%;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--medium-gray);
-        border-radius: 6px;
-        font-size: 0.85rem;
-        background: var(--white);
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .form-select:focus {
-        outline: none;
-        border-color: var(--primary-green);
-        box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.1);
-    }
-
-    /* Buttons */
-    .btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.5rem 1rem;
-        border: none;
-        border-radius: 6px;
-        font-weight: 500;
-        text-decoration: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        gap: 0.5rem;
-        font-size: 0.9rem;
-        white-space: nowrap;
-    }
-
-    .btn-primary {
-        background: var(--primary-green);
-        color: var(--white);
-    }
-
-    .btn-primary:hover {
-        opacity: 0.9;
-    }
-
-    .btn-secondary {
-        background: var(--light-gray);
-        color: var(--text-dark);
-        border: 1px solid var(--medium-gray);
-    }
-
-    .btn-secondary:hover {
-        background: var(--medium-gray);
-    }
-
-    .btn-success {
-        background: #16a34a;
-        color: var(--white);
-    }
-
-    .btn-success:hover {
-        background: #15803d;
-    }
-
-    .btn-info {
-        background: #0ea5e9;
-        color: var(--white);
-    }
-
-    .btn-info:hover {
-        background: #0284c7;
-    }
-
-    /* Main Content */
-    .main-content {
-        flex: 1;
-    }
-
-    /* Search and Header */
-    .search-header {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        margin-bottom: 1.5rem;
-    }
-
-    @media (min-width: 640px) {
-        .search-header {
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-        }
-    }
-
-    .search-container {
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        width: 100%;
-        flex-wrap: wrap;
-    }
-
-    @media (min-width: 768px) {
-        .search-container {
-            flex-wrap: nowrap;
-        }
-    }
-
-    .search-box {
-        position: relative;
-        flex: 1;
-        min-width: 200px;
-    }
-
-    @media (min-width: 768px) {
-        .search-box {
-            max-width: 32rem;
-        }
-    }
-
-    .search-input {
-        width: 100%;
-        padding: 0.75rem 1rem 0.75rem 3rem;
-        border: 1px solid var(--medium-gray);
-        border-radius: 8px;
-        font-size: 0.9rem;
-        background: var(--white);
-    }
-
-    .search-icon {
-        position: absolute;
-        left: 1rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--dark-gray);
-    }
-
-    .header-actions {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-        flex-wrap: wrap;
-    }
-
-    @media (min-width: 640px) {
-        .header-actions {
-            flex-wrap: nowrap;
-        }
-    }
-
-    .action-buttons {
-        display: flex;
-        gap: 0.75rem;
-        align-items: center;
-    }
-
-    .product-count {
-        color: var(--dark-gray);
-        font-size: 0.9rem;
-        white-space: nowrap;
-    }
-
-    /* Bulk Upload Button */
-    .bulk-upload-btn {
-        background: #8b5cf6;
-        color: white;
-        border: none;
-        padding: 0.75rem 1.25rem;
-        border-radius: 8px;
-        font-weight: 500;
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        text-decoration: none;
-        font-size: 0.9rem;
-    }
-
-    .bulk-upload-btn:hover {
-        background: #7c3aed;
-        transform: translateY(-1px);
-        box-shadow: 0 2px 8px rgba(139, 92, 246, 0.2);
-    }
-
-    /* Products Grid */
-    .products-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    @media (min-width: 640px) {
-        .products-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    @media (min-width: 1024px) {
-        .products-grid {
-            grid-template-columns: repeat(3, 1fr);
-        }
-    }
-
-    @media (min-width: 1280px) {
-        .products-grid {
-            grid-template-columns: repeat(4, 1fr);
-        }
-    }
-
-    /* Product Card */
-    .product-card {
-        background: var(--white);
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        border: 1px solid var(--medium-gray);
-        transition: all 0.3s ease;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .product-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        transform: translateY(-2px);
-    }
-
-    .product-image {
-        position: relative;
-        aspect-ratio: 1 / 1;
-        overflow: hidden;
-        background: var(--light-gray);
-    }
-
-    .product-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.3s ease;
-    }
-
-    .product-card:hover .product-image img {
-        transform: scale(1.05);
-    }
-
-    .wishlist-btn {
-        position: absolute;
-        top: 0.5rem;
-        right: 0.5rem;
-        width: 1.75rem;
-        height: 1.75rem;
-        background: var(--white);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        box-shadow: 0 1px 4px rgba(0,0,0,0.1);
-        border: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        font-size: 0.8rem;
-    }
-
-    .wishlist-btn:hover {
-        background: var(--primary-green);
-        color: var(--white);
-    }
-
-    .stock-badge {
-        position: absolute;
-        top: 0.5rem;
-        left: 0.5rem;
-        padding: 0.2rem 0.6rem;
-        border-radius: 9999px;
-        font-size: 0.7rem;
-        font-weight: 600;
-    }
-
-    .badge-out-of-stock {
-        background: #dc2626;
-        color: var(--white);
-    }
-
-    .badge-low-stock {
-        background: #d97706;
-        color: var(--white);
-    }
-
-    .badge-in-stock {
-        background: #16a34a;
-        color: var(--white);
-    }
-
-    .product-info {
-        padding: 1rem;
-        flex-grow: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .product-category {
-        font-size: 0.7rem;
-        color: var(--dark-gray);
-        margin-bottom: 0.4rem;
-        text-transform: uppercase;
-        font-weight: 500;
-    }
-
-    .product-name {
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--text-dark);
-        margin-bottom: 0.5rem;
-        line-height: 1.3;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        flex-grow: 1;
-    }
-
-    .product-price {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: var(--primary-green);
-        margin-bottom: 0.75rem;
-    }
-
-    .product-actions {
-        display: flex;
-        gap: 0.5rem;
-    }
-
-    .btn-view {
-        flex: 1;
-        background: transparent;
-        color: var(--primary-green);
-        border: 1px solid var(--primary-green);
-        padding: 0.4rem 0.75rem;
-        border-radius: 6px;
-        text-decoration: none;
-        text-align: center;
-        transition: all 0.3s ease;
-        font-size: 0.85rem;
-    }
-
-    .btn-view:hover {
-        background: var(--primary-green);
-        color: var(--white);
-    }
-
-    .btn-cart {
-        width: 2.25rem;
-        height: 2.25rem;
-        background: var(--primary-green);
-        color: var(--white);
-        border: none;
-        border-radius: 6px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        font-size: 0.85rem;
-    }
-
-    .btn-cart:hover {
-        opacity: 0.9;
-    }
-
-    .btn-cart:disabled {
-        background: var(--medium-gray);
-        color: var(--dark-gray);
-        cursor: not-allowed;
-    }
-
-    /* Empty State */
-    .empty-state {
-        grid-column: 1 / -1;
-        text-align: center;
-        padding: 3rem 1rem;
-    }
-
-    .empty-state i {
-        font-size: 3rem;
-        color: var(--medium-gray);
-        margin-bottom: 1rem;
-    }
-
-    .empty-state p {
-        color: var(--dark-gray);
-        font-size: 1rem;
-    }
-
-    /* Pagination */
-    .pagination {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 0.5rem;
-        margin-top: 2rem;
-        padding-bottom: 1rem; /* Add padding to prevent touching footer */
-    }
-
-    .page-link {
-        padding: 0.4rem 0.8rem;
-        border: 1px solid var(--medium-gray);
-        border-radius: 6px;
-        color: var(--text-dark);
-        text-decoration: none;
-        transition: all 0.3s ease;
-        font-size: 0.85rem;
-    }
-
-    .page-link:hover {
-        background: var(--light-gray);
-    }
-
-    .page-link.active {
-        background: var(--primary-green);
-        color: var(--white);
-        border-color: var(--primary-green);
-    }
-
-    /* Modal */
-    .modal {
-        display: none;
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.5);
-        z-index: 50;
-        align-items: center;
-        justify-content: center;
-        padding: 1rem;
-    }
-
-    .modal-content {
-        background: var(--white);
-        border-radius: 8px;
-        max-width: 42rem;
-        width: 100%;
-        max-height: 90vh;
-        overflow-y: auto;
-    }
-
-    .modal-header {
-        background: var(--primary-green);
-        color: var(--white);
-        padding: 1.25rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .modal-title {
-        font-size: 1.25rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .modal-close {
-        background: none;
-        border: none;
-        color: var(--white);
-        width: 1.75rem;
-        height: 1.75rem;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    .modal-close:hover {
-        background: rgba(255,255,255,0.2);
-    }
-
-    .modal-body {
-        padding: 1.25rem;
-    }
-
-    .form-grid {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 1rem;
-        margin-bottom: 1rem;
-    }
-
-    @media (min-width: 768px) {
-        .form-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    .form-textarea {
-        width: 100%;
-        padding: 0.5rem 0.75rem;
-        border: 1px solid var(--medium-gray);
-        border-radius: 6px;
-        font-size: 0.85rem;
-        resize: vertical;
-        min-height: 5rem;
-    }
-
-    .form-textarea:focus {
-        outline: none;
-        border-color: var(--primary-green);
-        box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.1);
-    }
-
-    .modal-footer {
-        padding: 1.25rem;
-        border-top: 1px solid var(--medium-gray);
-        display: flex;
-        gap: 0.75rem;
-    }
-
-    .modal-footer .btn {
-        flex: 1;
-    }
-
-    /* Search form */
-    .search-form {
-        display: flex;
-        width: 100%;
-    }
-
-    .search-form button {
-        background: var(--primary-green);
-        color: white;
-        border: none;
-        padding: 0 1rem;
-        border-radius: 0 8px 8px 0;
-        cursor: pointer;
-    }
-
-    /* Toast styling */
-    .custom-toast {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        z-index: 9999;
-    }
-
-    .custom-toast .toast {
-        min-width: 300px;
-    }
-
-    /* Utility classes */
-    .w-full {
-        width: 100%;
-    }
-
-    .mt-1 { margin-top: 0.25rem; }
-    .mt-2 { margin-top: 0.5rem; }
-    .text-xs { font-size: 0.75rem; }
-    .text-gray-500 { color: #6b7280; }
-    .max-h-40 { max-height: 10rem; }
-    .rounded-lg { border-radius: 0.5rem; }
-    .border { border: 1px solid var(--medium-gray); }
-    
-    /* Footer spacing fix */
-    .footer-fix {
-        margin-top: auto;
-        padding-top: 2rem;
-    }
+        --vg-green: #2e7d32;
+        --vg-green-dark: #1b5e20;
+        --vg-green-tint: #e8f5e9;
+        --vg-red: #d32f2f;
+        --vg-amber: #b45309;
+        --vg-ink: #1f2937;
+        --vg-muted: #6b7280;
+        --vg-line: #e9ecef;
+        --vg-bg: #f6f7f6;
+        --vg-white: #ffffff;
+    }
+
+    .vg-shop { background: var(--vg-bg); min-height: 100vh; padding-bottom: 3rem; color: var(--vg-ink); }
+    .vg-wrap { max-width: 1400px; margin: 0 auto; padding: 0 0.75rem; }
+
+    /* ---------- Sticky top: search + categories ---------- */
+    .vg-top {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--vg-white);
+        border-bottom: 1px solid var(--vg-line);
+        padding: 0.75rem 0 0.6rem;
+    }
+    .vg-searchrow { display: flex; gap: 0.6rem; align-items: center; }
+    .vg-search {
+        flex: 1; position: relative; display: flex;
+    }
+    .vg-search i {
+        position: absolute; left: 1rem; top: 50%; transform: translateY(-50%);
+        color: var(--vg-muted); pointer-events: none;
+    }
+    .vg-search input {
+        width: 100%; height: 2.9rem; border-radius: 999px;
+        border: 1.5px solid var(--vg-line); background: var(--vg-bg);
+        padding: 0 1rem 0 2.75rem; font-size: 0.95rem; color: var(--vg-ink);
+        transition: border-color .2s, background .2s;
+    }
+    .vg-search input:focus { outline: none; border-color: var(--vg-green); background: var(--vg-white); }
+
+    .vg-pill-btn {
+        height: 2.9rem; padding: 0 1.1rem; border-radius: 999px; border: 0;
+        display: inline-flex; align-items: center; gap: 0.5rem; white-space: nowrap;
+        font-weight: 600; font-size: 0.9rem; cursor: pointer; text-decoration: none;
+    }
+    .vg-pill-btn.is-outline { background: var(--vg-white); color: var(--vg-green); border: 1.5px solid var(--vg-green); }
+    .vg-pill-btn.is-solid { background: var(--vg-green); color: #fff; }
+    .vg-pill-btn:hover { filter: brightness(.95); }
+    @media (max-width: 639px) { .vg-pill-btn .vg-label { display: none; } .vg-pill-btn { padding: 0 .95rem; } }
+
+    .vg-cats {
+        display: flex; gap: 0.5rem; overflow-x: auto; padding-top: 0.7rem;
+        scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .vg-cats::-webkit-scrollbar { display: none; }
+    .vg-cat {
+        flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0.45rem;
+        padding: 0.5rem 0.95rem; border-radius: 999px; text-decoration: none;
+        background: var(--vg-bg); color: var(--vg-ink); font-size: 0.85rem; font-weight: 500;
+        border: 1px solid var(--vg-line);
+    }
+    .vg-cat.active { background: var(--vg-green); border-color: var(--vg-green); color: #fff; }
+
+    /* ---------- Heading ---------- */
+    .vg-heading { padding: 1.1rem 0.25rem 0.8rem; }
+    .vg-heading h1 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+    .vg-heading p { margin: 0.15rem 0 0; color: var(--vg-muted); font-size: 0.88rem; }
+
+    /* ---------- Grid ---------- */
+    .vg-grid {
+        display: grid; gap: 0.7rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (min-width: 640px)  { .vg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; } }
+    @media (min-width: 1024px) { .vg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+    @media (min-width: 1280px) { .vg-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+    /* ---------- Product card ---------- */
+    .vg-card {
+        background: var(--vg-white); border: 1px solid var(--vg-line);
+        border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+        transition: box-shadow .2s, border-color .2s;
+    }
+    .vg-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,.07); border-color: #d5dbd6; }
+
+    .vg-media { position: relative; background: #fff; }
+    .vg-media > a {
+        display: block; aspect-ratio: 1 / 1; padding: 0.9rem;
+    }
+    .vg-media img {
+        width: 100%; height: 100%; object-fit: contain;
+        /* off-white JPEG backgrounds melt into the white card */
+        mix-blend-mode: multiply;
+    }
+    .vg-noimg {
+        width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+        color: #cfd8d1; font-size: 2.5rem;
+    }
+
+    .vg-badge {
+        position: absolute; top: 0.6rem; left: 0.6rem; z-index: 2;
+        background: var(--vg-red); color: #fff; font-size: 0.68rem; font-weight: 700;
+        padding: 0.2rem 0.5rem; border-radius: 6px;
+    }
+    .vg-heart {
+        position: absolute; top: 0.5rem; right: 0.5rem; z-index: 2;
+        width: 2rem; height: 2rem; border-radius: 50%; border: 0;
+        background: rgba(255,255,255,.95); color: #9ca3af; cursor: pointer;
+        box-shadow: 0 1px 4px rgba(0,0,0,.12); font-size: .85rem;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .vg-heart:hover { color: var(--vg-red); }
+    .vg-heart.active { color: var(--vg-red); }
+
+    /* the floating "+" like the reference app */
+    .vg-add-form { position: absolute; right: 0.6rem; bottom: 0.6rem; z-index: 2; margin: 0; }
+    .vg-add {
+        width: 2.6rem; height: 2.6rem; border: 0; border-radius: 10px;
+        background: var(--vg-green); color: #fff; font-size: 1.1rem; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 4px 12px rgba(46,125,50,.35);
+        transition: transform .15s, background .2s;
+    }
+    .vg-add:hover { background: var(--vg-green-dark); }
+    .vg-add:active { transform: scale(.92); }
+    .vg-add:disabled { opacity: .7; cursor: default; }
+    .vg-add.is-done { background: #16a34a; }
+
+    .vg-soldout {
+        position: absolute; left: 0.6rem; bottom: 0.7rem; z-index: 2;
+        background: #f3f4f6; color: var(--vg-muted); font-size: .72rem; font-weight: 600;
+        padding: .25rem .6rem; border-radius: 999px;
+    }
+
+    .vg-body { display: block; padding: 0.35rem 0.85rem 0.9rem; text-decoration: none; color: inherit; flex: 1; }
+    .vg-name {
+        font-size: 0.92rem; font-weight: 500; line-height: 1.3; margin: 0 0 0.35rem;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        min-height: 2.4em;
+    }
+    .vg-price { display: flex; align-items: baseline; gap: .45rem; flex-wrap: wrap; }
+    .vg-price strong { font-size: 1.15rem; font-weight: 800; color: var(--vg-ink); }
+    .vg-price s { font-size: .8rem; color: #9ca3af; }
+    .vg-sub { margin: .2rem 0 0; font-size: .78rem; color: var(--vg-muted); }
+    .vg-low { margin: .2rem 0 0; font-size: .78rem; font-style: italic; color: var(--vg-amber); }
+
+    .vg-empty {
+        grid-column: 1 / -1; text-align: center; background: var(--vg-white);
+        border: 1px dashed #cfd8d1; border-radius: 16px; padding: 3rem 1rem; color: var(--vg-muted);
+    }
+    .vg-empty i { font-size: 2.5rem; color: #cfd8d1; margin-bottom: .75rem; }
+    .vg-empty strong { display: block; color: var(--vg-ink); margin-bottom: .25rem; }
+
+    /* ---------- Pagination ---------- */
+    .vg-pages { display: flex; justify-content: center; gap: .4rem; margin-top: 2rem; flex-wrap: wrap; }
+    .vg-pages a, .vg-pages span {
+        min-width: 2.4rem; height: 2.4rem; padding: 0 .6rem; border-radius: 10px;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: var(--vg-white); border: 1px solid var(--vg-line);
+        color: var(--vg-ink); text-decoration: none; font-size: .88rem; font-weight: 500;
+    }
+    .vg-pages .current { background: var(--vg-green); border-color: var(--vg-green); color: #fff; }
+
+    /* ---------- Add-product modal (staff) ---------- */
+    .vg-modal { display: none; position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.5); align-items: center; justify-content: center; padding: 1rem; }
+    .vg-modal.show { display: flex; }
+    .vg-sheet { background: #fff; border-radius: 18px; width: 100%; max-width: 40rem; max-height: 92vh; overflow-y: auto; }
+    .vg-sheet-head { display: flex; justify-content: space-between; align-items: center; padding: 1.1rem 1.25rem; border-bottom: 1px solid var(--vg-line); }
+    .vg-sheet-head h2 { margin: 0; font-size: 1.1rem; }
+    .vg-x { border: 0; background: var(--vg-bg); width: 2rem; height: 2rem; border-radius: 50%; cursor: pointer; }
+    .vg-sheet-body { padding: 1.25rem; }
+    .vg-fgrid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1rem; }
+    @media (min-width: 640px) { .vg-fgrid { grid-template-columns: 1fr 1fr; } }
+    .vg-sheet label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: .35rem; }
+    .vg-sheet input, .vg-sheet select, .vg-sheet textarea {
+        width: 100%; padding: .65rem .8rem; border: 1.5px solid var(--vg-line); border-radius: 10px; font-size: .92rem; background: #fff;
+    }
+    .vg-sheet input:focus, .vg-sheet select:focus, .vg-sheet textarea:focus { outline: none; border-color: var(--vg-green); }
+    .vg-sheet textarea { min-height: 5.5rem; resize: vertical; }
+    .vg-hint { font-size: .75rem; color: var(--vg-muted); margin-top: .3rem; }
+    .vg-sheet-foot { display: flex; gap: .75rem; padding: 1rem 1.25rem; border-top: 1px solid var(--vg-line); }
+    .vg-sheet-foot button { flex: 1; height: 2.8rem; border-radius: 999px; font-weight: 600; cursor: pointer; border: 0; }
+    .vg-btn-ghost { background: var(--vg-bg); color: var(--vg-ink); }
+    .vg-btn-main { background: var(--vg-green); color: #fff; }
+
+    /* ---------- Toast ---------- */
+    .vg-toast {
+        position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%); z-index: 9999;
+        display: flex; align-items: center; gap: .6rem; color: #fff; font-size: .9rem;
+        padding: .75rem 1.1rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: 92vw;
+    }
+    .vg-toast button { background: none; border: 0; color: #fff; font-size: 1.1rem; cursor: pointer; margin-left: .4rem; }
 </style>
 
-<div class="shop-container">
-    <div class="container mx-auto px-4 py-8">
-        <!-- Page Header -->
-        <div class="page-header">
-            <h1 class="page-title">Shop Fresh Produce</h1>
-            <p class="page-subtitle">Discover our wide selection of fresh, organic vegetables and fruits</p>
-        </div>
+<div class="vg-shop">
+    <!-- Sticky search + categories -->
+    <div class="vg-top">
+        <div class="vg-wrap">
+            <div class="vg-searchrow">
+                <form method="get" class="vg-search" role="search">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="search" placeholder="Search fresh produce" value="{{ search_query|default:'' }}" aria-label="Search products">
+                </form>
 
-        <div class="shop-layout">
-            <!-- Sidebar Filters -->
-            <aside class="sidebar">
-                <div class="sidebar-content">
-                    <!-- Categories -->
-                    <div class="sidebar-section">
-                        <h3 class="sidebar-title">Categories</h3>
-                        <ul class="category-list">
-                            <li class="category-item">
-                                <a href="{% url 'products:shop' %}" 
-                                   class="category-link {% if not selected_category %}active{% endif %}">
-                                    All Categories
-                                </a>
-                            </li>
-                            {% for category in categories %}
-                            <li class="category-item">
-                                <a href="{% url 'products:shop' %}?category={{ category.slug }}" 
-                                   class="category-link {% if selected_category == category.slug %}active{% endif %}">
-                                    {{ category.name }}
-                                </a>
-                            </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-
-                    <!-- Price Range Filter -->
-                    <div class="sidebar-section">
-                        <h3 class="sidebar-title">Price Range (KES)</h3>
-                        <form method="get">
-                            <div class="form-group">
-                                <label class="form-label">Min Price</label>
-                                <input type="number" name="min_price" class="form-input" 
-                                       value="{{ min_price|default:'' }}" min="0" placeholder="0">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Max Price</label>
-                                <input type="number" name="max_price" class="form-input" 
-                                       value="{{ max_price|default:'' }}" min="0" placeholder="10000">
-                            </div>
-                            <button type="submit" class="btn btn-primary w-full">Apply Filter</button>
-                            {% if min_price or max_price %}
-                            <a href="{% url 'products:shop' %}" class="btn btn-secondary w-full mt-2">Clear Filters</a>
-                            {% endif %}
-                        </form>
-                    </div>
-
-                    <!-- Sort By -->
-                    <div class="sidebar-section">
-                        <h3 class="sidebar-title">Sort By</h3>
-                        <form method="get">
-                            <select name="sort_by" class="form-select" onchange="this.form.submit()">
-                                <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name A-Z</option>
-                                <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
-                                <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
-                                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
-                            </select>
-                        </form>
-                    </div>
-                    
-                    <!-- Quick Order Tools -->
-                    {% if user.is_authenticated %}
-                    <div class="sidebar-section">
-                        <h3 class="sidebar-title">Quick Order Tools</h3>
-                        <div class="d-grid gap-2">
-                            <a href="{% url 'orders:bulk_upload' %}" class="btn btn-info">
-                                <i class="fas fa-upload"></i> Bulk Upload
-                            </a>
-                            <a href="{% url 'orders:quick_bulk_order' %}" class="btn btn-secondary">
-                                <i class="fas fa-bolt"></i> Quick Entry
-                            </a>
-                        </div>
-                    </div>
-                    {% endif %}
-                </div>
-            </aside>
-
-            <!-- Main Content -->
-            <div class="main-content">
-                
-                <!-- Search Bar and Action Buttons -->
-                <div class="search-header">
-                    <div class="search-container">
-                        <!-- Search Box -->
-                        <div class="search-box">
-                            <form method="get" class="search-form">
-                                <i class="fas fa-search search-icon"></i>
-                                <input type="text" name="search" class="search-input" 
-                                       placeholder="Search products..." value="{{ search_query|default:'' }}">
-                                <button type="submit">Search</button>
-                            </form>
-                        </div>
-                        
-                        <!-- Bulk Upload Button -->
-                        {% if user.is_authenticated %}
-                        <a href="{% url 'orders:bulk_upload' %}" class="bulk-upload-btn">
-                            <i class="fas fa-upload"></i>
-                            <span class="d-none d-md-inline">Bulk Order Upload</span>
-                            <span class="d-inline d-md-none">Bulk Upload</span>
-                        </a>
-                        {% endif %}
-                    </div>
-                    
-                    <div class="header-actions">
-                        <!-- Product Count -->
-                    
-                        <!-- Action Buttons -->
-                        <div class="action-buttons">
-                        
-                            
-                            {% if user.is_staff %}
-                            <button onclick="document.getElementById('addProductModal').style.display = 'flex'" 
-                                    class="btn btn-success">
-                                <i class="fas fa-plus"></i>
-                                <span class="d-none d-sm-inline">Add Product</span>
-                            </button>
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Products Grid -->
-                <div class="products-grid">
-                    {% for product in products %}
-                    <div class="product-card">
-                        <!-- Product Image -->
-                        <div class="product-image">
-                            {% if product.image %}
-                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                            {% else %}
-                            <div class="w-full h-full flex items-center justify-center">
-                                <i class="fas fa-image text-gray-300 text-3xl"></i>
-                            </div>
-                            {% endif %}
-                            
-                            <!-- Wishlist Button -->
-                            <button class="wishlist-btn" data-product-id="{{ product.id }}">
-                                <i class="far fa-heart"></i>
-                            </button>
-
-                            <!-- Stock Badge -->
-                            {% if product.inventory.is_out_of_stock %}
-                            <span class="stock-badge badge-out-of-stock">Out of Stock</span>
-                            {% elif product.inventory.is_low_stock %}
-                            <span class="stock-badge badge-low-stock">Low Stock</span>
-                            {% else %}
-                            <span class="stock-badge badge-in-stock">In Stock</span>
-                            {% endif %}
-                        </div>
-
-                        <!-- Product Info -->
-                        <div class="product-info">
-                            <p class="product-category">{{ product.category.name }}</p>
-                            <h3 class="product-name">{{ product.name }}</h3>
-                            <p class="product-price">KES {{ product.price }} / {{ product.get_unit_display }}</p>
-                            
-                            <div class="product-actions">
-                                <a href="{% url 'products:product_detail' product.id %}" class="btn-view">
-                                    View
-                                </a>
-                                {% if not product.inventory.is_out_of_stock %}
-                                <form method="post" action="{% url 'orders:add_to_cart' product.id %}" class="add-to-cart-form">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" class="btn-cart add-to-cart-btn">
-                                        <i class="fas fa-shopping-cart"></i>
-                                    </button>
-                                </form>
-                                {% else %}
-                                <button class="btn-cart" disabled>
-                                    <i class="fas fa-shopping-cart"></i>
-                                </button>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                    {% empty %}
-                    <div class="empty-state">
-                        <i class="fas fa-box-open"></i>
-                        <p>No products found</p>
-                        {% if user.is_authenticated %}
-                        <p class="mt-2">
-                            <a href="{% url 'orders:bulk_upload' %}" class="btn btn-info mt-2">
-                                <i class="fas fa-upload"></i> Try Bulk Upload
-                            </a>
-                        </p>
-                        {% endif %}
-                    </div>
-                    {% endfor %}
-                </div>
-
-                <!-- Pagination -->
-                {% if products.has_other_pages %}
-                <div class="pagination">
-                    {% if products.has_previous %}
-                    <a href="?page={{ products.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
-                       class="page-link">
-                        Previous
-                    </a>
-                    {% endif %}
-
-                    {% for i in products.paginator.page_range %}
-                    {% if products.number == i %}
-                    <span class="page-link active">{{ i }}</span>
-                    {% else %}
-                    <a href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
-                       class="page-link">
-                        {{ i }}
-                    </a>
-                    {% endif %}
-                    {% endfor %}
-
-                    {% if products.has_next %}
-                    <a href="?page={{ products.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}"
-                       class="page-link">
-                        Next
-                    </a>
-                    {% endif %}
-                </div>
+                {% if user.is_authenticated %}
+                <a href="{% url 'orders:bulk_upload' %}" class="vg-pill-btn is-outline">
+                    <i class="fas fa-upload"></i><span class="vg-label">Bulk order</span>
+                </a>
+                {% endif %}
+                {% if user.is_staff %}
+                <button type="button" class="vg-pill-btn is-solid" onclick="document.getElementById('addProductModal').classList.add('show')">
+                    <i class="fas fa-plus"></i><span class="vg-label">Add product</span>
+                </button>
                 {% endif %}
             </div>
+
+            <nav class="vg-cats" aria-label="Categories">
+                <a href="{% url 'products:shop' %}" class="vg-cat {% if not selected_category %}active{% endif %}"><i class="fas fa-th-large"></i> All</a>
+                <a href="{% url 'products:shop' %}?category=Vegetables" class="vg-cat {% if selected_category == 'Vegetables' %}active{% endif %}"><i class="fas fa-carrot"></i> Vegetables</a>
+                <a href="{% url 'products:shop' %}?category=green-leafy-vegetables" class="vg-cat {% if selected_category == 'green-leafy-vegetables' %}active{% endif %}"><i class="fas fa-leaf"></i> Green leafy</a>
+                <a href="{% url 'products:shop' %}?category=herbs" class="vg-cat {% if selected_category == 'herbs' %}active{% endif %}"><i class="fas fa-seedling"></i> Herbs</a>
+                <a href="{% url 'products:shop' %}?category=fruits" class="vg-cat {% if selected_category == 'fruits' %}active{% endif %}"><i class="fas fa-apple-alt"></i> Fruits</a>
+                <a href="{% url 'products:shop' %}?category=Cereals" class="vg-cat {% if selected_category == 'Cereals' %}active{% endif %}"><i class="fas fa-wheat-alt"></i> Cereals</a>
+                <a href="{% url 'products:shop' %}?category=Processed_Potatoes" class="vg-cat {% if selected_category == 'Processed_Potatoes' %}active{% endif %}"><i class="fas fa-utensils"></i> Processed</a>
+            </nav>
         </div>
+    </div>
+
+    <div class="vg-wrap">
+        <div class="vg-heading">
+            <h1>Fresh produce</h1>
+            <p>Picked fresh and delivered to your door</p>
+        </div>
+
+        <div class="vg-grid">
+            {% for product in products %}
+            <article class="vg-card">
+                <div class="vg-media">
+                    <a href="{% url 'products:product_detail' product.id %}" aria-label="{{ product.name }}">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                        <div class="vg-noimg"><i class="fas fa-image"></i></div>
+                        {% endif %}
+                    </a>
+
+                    {% if product.discount_percentage %}
+                    <span class="vg-badge">{{ product.discount_percentage }}% OFF</span>
+                    {% endif %}
+
+                    <button class="vg-heart" data-product-id="{{ product.id }}" title="Add to wishlist" aria-label="Add to wishlist">
+                        <i class="far fa-heart"></i>
+                    </button>
+
+                    {% if product.inventory.is_out_of_stock %}
+                    <span class="vg-soldout">Sold out</span>
+                    {% else %}
+                    <form method="post" action="{% url 'orders:add_to_cart' product.id %}" class="vg-add-form add-to-cart-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="quantity" value="1">
+                        <button type="submit" class="vg-add add-to-cart-btn" aria-label="Add {{ product.name }} to cart">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'products:product_detail' product.id %}" class="vg-body">
+                    <h3 class="vg-name">{{ product.name }}</h3>
+                    <div class="vg-price">
+                        {% if product.discount_price %}
+                        <strong>KES {{ product.discount_price }}</strong>
+                        <s>KES {{ product.price }}</s>
+                        {% else %}
+                        <strong>KES {{ product.price }}</strong>
+                        {% endif %}
+                    </div>
+                    <p class="vg-sub">{% if product.weight %}{{ product.weight }} &middot; {% endif %}per {{ product.get_unit_display }}</p>
+                    {% if product.inventory.is_low_stock and not product.inventory.is_out_of_stock %}
+                    <p class="vg-low">Only {{ product.inventory.quantity }} left</p>
+                    {% endif %}
+                </a>
+            </article>
+            {% empty %}
+            <div class="vg-empty">
+                <i class="fas fa-box-open"></i>
+                <strong>No products found</strong>
+                Try a different search or browse all categories.
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if products.has_other_pages %}
+        <nav class="vg-pages" aria-label="Pagination">
+            {% if products.has_previous %}
+            <a href="?page={{ products.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Previous page"><i class="fas fa-chevron-left"></i></a>
+            {% endif %}
+            {% for i in products.paginator.page_range %}
+                {% if products.number == i %}
+                <span class="current">{{ i }}</span>
+                {% else %}
+                <a href="?page={{ i }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ i }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if products.has_next %}
+            <a href="?page={{ products.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" aria-label="Next page"><i class="fas fa-chevron-right"></i></a>
+            {% endif %}
+        </nav>
+        {% endif %}
     </div>
 </div>
 
-<!-- Add Product Modal -->
+<!-- Add Product Modal (staff) -->
 {% if user.is_staff %}
-<div id="addProductModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h2 class="modal-title">
-                <i class="fas fa-plus"></i> Add New Product
-            </h2>
-            <button onclick="document.getElementById('addProductModal').style.display = 'none'" 
-                    class="modal-close">
-                <i class="fas fa-times"></i>
-            </button>
+<div id="addProductModal" class="vg-modal">
+    <div class="vg-sheet">
+        <div class="vg-sheet-head">
+            <h2>Add new product</h2>
+            <button type="button" class="vg-x" title="Close" onclick="document.getElementById('addProductModal').classList.remove('show')"><i class="fas fa-times"></i></button>
         </div>
-        
         <form method="post" action="{% url 'products:add_product' %}" enctype="multipart/form-data" id="addProductForm">
             {% csrf_token %}
-            <div class="modal-body">
-                <div class="form-grid">
+            <div class="vg-sheet-body">
+                <div class="vg-fgrid">
+                    <div><label>Product name *</label><input type="text" name="name" required placeholder="e.g. Sweet corn pack"></div>
                     <div>
-                        <label class="form-label">Product Name *</label>
-                        <input type="text" name="name" required class="form-input">
-                    </div>
-                    <div>
-                        <label class="form-label">Category *</label>
-                        <select name="category" required class="form-select">
-                            <option value="">Select Category</option>
-                            {% for category in categories %}
-                            <option value="{{ category.id }}">{{ category.name }}</option>
-                            {% endfor %}
+                        <label>Category *</label>
+                        <select name="category" required>
+                            <option value="">Select category</option>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="green-leafy">Green leafy</option>
+                            <option value="herbs">Herbs</option>
+                            <option value="fruits">Fruits</option>
+                            <option value="cereals">Cereals</option>
+                            <option value="processed-potatoes">Processed potatoes</option>
                         </select>
                     </div>
                 </div>
-                
-                <div class="form-grid">
+                <div class="vg-fgrid">
+                    <div><label>Price (KES) *</label><input type="number" step="0.01" min="0" name="price" required placeholder="0.00"></div>
+                    <div><label>Discount price (KES)</label><input type="number" step="0.01" min="0" name="discount_price" placeholder="0.00"></div>
+                </div>
+                <div class="vg-fgrid">
                     <div>
-                        <label class="form-label">Price (KES) *</label>
-                        <input type="number" step="0.01" min="0" name="price" required class="form-input">
-                    </div>
-                    <div>
-                        <label class="form-label">Unit *</label>
-                        <select name="unit" required class="form-select">
+                        <label>Unit *</label>
+                        <select name="unit" required>
                             <option value="kg">Kilogram (kg)</option>
                             <option value="g">Gram (g)</option>
                             <option value="piece">Piece</option>
@@ -1006,267 +357,122 @@
                             <option value="pack">Pack</option>
                         </select>
                     </div>
+                    <div><label>Weight / size</label><input type="text" name="weight" placeholder="e.g. 500g, 1kg, Medium"></div>
                 </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Description</label>
-                    <textarea name="description" class="form-textarea" placeholder="Enter product description"></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">Product Image *</label>
-                    <input type="file" name="image" accept="image/*" required class="form-input" onchange="previewImage(event)">
-                    <p class="text-xs text-gray-500 mt-1">Recommended size: 500x500 pixels</p>
-                    <div id="imagePreview" class="mt-2" style="display: none;">
-                        <img src="" class="max-h-40 rounded-lg border">
+                <div style="margin-bottom:1rem"><label>Description</label><textarea name="description" placeholder="Describe the product"></textarea></div>
+                <div>
+                    <label>Product image *</label>
+                    <input type="file" name="image" accept="image/*" required onchange="previewImage(event)">
+                    <p class="vg-hint">Any photo works. The background is cleaned to white automatically.</p>
+                    <div id="imagePreview" style="display:none;margin-top:.75rem;background:#fff;border:1px solid var(--vg-line);border-radius:12px;padding:.5rem;width:9rem">
+                        <img src="" alt="Preview" style="width:100%;object-fit:contain;mix-blend-mode:multiply">
                     </div>
                 </div>
             </div>
-            
-            <div class="modal-footer">
-                <button type="button" 
-                        onclick="document.getElementById('addProductModal').style.display = 'none'"
-                        class="btn btn-secondary">
-                    Cancel
-                </button>
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-check"></i> Add Product
-                </button>
+            <div class="vg-sheet-foot">
+                <button type="button" class="vg-btn-ghost" onclick="document.getElementById('addProductModal').classList.remove('show')">Cancel</button>
+                <button type="submit" class="vg-btn-main">Add product</button>
             </div>
         </form>
     </div>
 </div>
 {% endif %}
 
-<!-- Footer Spacer -->
-<div class="footer-fix"></div>
-
 <script>
-    // Image preview for product upload
     function previewImage(event) {
         const file = event.target.files[0];
-        if (file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const preview = document.getElementById('imagePreview');
-                preview.style.display = 'block';
-                preview.querySelector('img').src = e.target.result;
-            }
-            reader.readAsDataURL(file);
-        }
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+            const box = document.getElementById('imagePreview');
+            box.style.display = 'block';
+            box.querySelector('img').src = e.target.result;
+        };
+        reader.readAsDataURL(file);
     }
 
-    // Wishlist functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialize wishlist buttons
-        document.querySelectorAll('.wishlist-btn').forEach(btn => {
-            btn.addEventListener('click', function(e) {
+    function getCookie(name) {
+        const match = document.cookie.split(';').map(c => c.trim()).find(c => c.startsWith(name + '='));
+        return match ? decodeURIComponent(match.substring(name.length + 1)) : null;
+    }
+
+    function showToast(message, type = 'success') {
+        document.querySelectorAll('.vg-toast').forEach(t => t.remove());
+        const colors = { success: '#16a34a', error: '#dc2626', warning: '#d97706', info: '#0284c7' };
+        const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+        const el = document.createElement('div');
+        el.className = 'vg-toast';
+        el.style.background = colors[type] || colors.info;
+        el.setAttribute('role', 'status');
+        el.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i><span></span><button type="button" aria-label="Dismiss">&times;</button>`;
+        el.querySelector('span').textContent = message;
+        el.querySelector('button').onclick = () => el.remove();
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const isAuth = {% if user.is_authenticated %}true{% else %}false{% endif %};
+
+        // Wishlist
+        document.querySelectorAll('.vg-heart').forEach(btn => {
+            btn.addEventListener('click', function (e) {
                 e.preventDefault();
+                if (!isAuth) { showToast('Please log in to use your wishlist', 'warning'); return; }
                 const productId = this.dataset.productId;
-                const heartIcon = this.querySelector('i');
-                
-                // Check if user is authenticated
-                {% if not user.is_authenticated %}
-                    showToast('Please login to add items to wishlist', 'warning');
-                    return;
-                {% endif %}
-                
-                // Create CSRF token for fetch request
-                const csrftoken = getCookie('csrftoken');
-                
-                fetch("{% url 'products:toggle_wishlist' 0 %}".replace('0', productId), {
+                const icon = this.querySelector('i');
+                fetch("{% url 'products:toggle_wishlist' 0 %}".replace(/0\/?$/, productId + '/'), {
                     method: 'POST',
-                    headers: {
-                        'X-CSRFToken': csrftoken,
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'X-CSRFToken': getCookie('csrftoken'), 'Content-Type': 'application/json' },
                     body: JSON.stringify({ product_id: productId })
                 })
-                .then(response => {
-                    if (response.status === 403) {
-                        showToast('Please login to use wishlist', 'error');
-                        throw new Error('Not authenticated');
-                    }
-                    return response.json();
-                })
+                .then(r => { if (r.status === 403) throw new Error('auth'); return r.json(); })
                 .then(data => {
-                    if (data.added) {
-                        heartIcon.classList.remove('far');
-                        heartIcon.classList.add('fas', 'text-danger');
-                        showToast('Product added to wishlist!', 'success');
-                    } else {
-                        heartIcon.classList.remove('fas', 'text-danger');
-                        heartIcon.classList.add('far');
-                        showToast('Product removed from wishlist!', 'success');
-                    }
+                    icon.classList.toggle('far', !data.added);
+                    icon.classList.toggle('fas', !!data.added);
+                    this.classList.toggle('active', !!data.added);
+                    showToast(data.added ? 'Added to wishlist' : 'Removed from wishlist');
                 })
-                .catch(error => {
-                    console.error('Error:', error);
-                    if (error.message !== 'Not authenticated') {
-                        showToast('An error occurred. Please try again.', 'error');
-                    }
-                });
+                .catch(err => showToast(err.message === 'auth' ? 'Please log in to use your wishlist' : 'Something went wrong. Please try again.', 'error'));
             });
         });
 
-        // Add to cart functionality
+        // Quick add (+)
         document.querySelectorAll('.add-to-cart-form').forEach(form => {
-            form.addEventListener('submit', function(e) {
+            form.addEventListener('submit', function (e) {
                 e.preventDefault();
-                
-                // Check if user is authenticated
-                {% if not user.is_authenticated %}
-                    showToast('Please login to add items to cart', 'warning');
-                    return;
-                {% endif %}
-                
+                if (!isAuth) { showToast('Please log in to add items to your cart', 'warning'); return; }
+
                 const btn = this.querySelector('.add-to-cart-btn');
-                const originalHTML = btn.innerHTML;
-                const cartIcon = btn.querySelector('i');
-                
-                // Show loading state
+                const original = btn.innerHTML;
                 btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
                 btn.disabled = true;
-                
-                // Create FormData
-                const formData = new FormData(this);
-                
+
                 fetch(this.action, {
                     method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
+                    body: new FormData(this),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
                 })
-                .then(response => {
-                    if (response.status === 403) {
-                        showToast('Please login to add items to cart', 'error');
-                        throw new Error('Not authenticated');
-                    }
-                    return response.json();
-                })
+                .then(r => { if (r.status === 403) throw new Error('auth'); return r.json(); })
                 .then(data => {
-                    if (data.success) {
-                        showToast(data.message || 'Added to cart successfully!', 'success');
-                        
-                        // Update cart count in navbar
-                        const cartCountElements = document.querySelectorAll('.cart-count');
-                        cartCountElements.forEach(element => {
-                            element.textContent = `[${data.cart_count}]`;
-                        });
-                        
-                        // Reset button after delay
-                        setTimeout(() => {
-                            btn.innerHTML = originalHTML;
-                            btn.disabled = false;
-                        }, 1500);
-                    } else {
-                        showToast(data.message || 'Error adding to cart', 'error');
-                        btn.innerHTML = originalHTML;
-                        btn.disabled = false;
-                    }
+                    if (!data.success) throw new Error(data.message || 'Could not add to cart');
+                    showToast(data.message || 'Added to cart');
+                    document.querySelectorAll('.cart-count').forEach(el => el.textContent = `[${data.cart_count}]`);
+                    btn.innerHTML = '<i class="fas fa-check"></i>';
+                    btn.classList.add('is-done');
+                    setTimeout(() => { btn.innerHTML = original; btn.classList.remove('is-done'); btn.disabled = false; }, 1100);
                 })
-                .catch(error => {
-                    console.error('Error:', error);
-                    if (error.message !== 'Not authenticated') {
-                        showToast('Error adding to cart. Please try again.', 'error');
-                    }
-                    btn.innerHTML = originalHTML;
+                .catch(err => {
+                    showToast(err.message === 'auth' ? 'Please log in to add items to your cart' : err.message, 'error');
+                    btn.innerHTML = original;
                     btn.disabled = false;
                 });
             });
         });
 
-        // Form validation for add product modal
-        const addProductForm = document.getElementById('addProductForm');
-        if (addProductForm) {
-            addProductForm.addEventListener('submit', function(e) {
-                const price = parseFloat(this.querySelector('input[name="price"]').value);
-                if (price < 0) {
-                    e.preventDefault();
-                    showToast('Price cannot be negative', 'error');
-                    return false;
-                }
-                return true;
-            });
-        }
-        
-        // Bulk upload button hover effect
-        const bulkUploadBtn = document.querySelector('.bulk-upload-btn');
-        if (bulkUploadBtn) {
-            bulkUploadBtn.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-2px)';
-                this.style.boxShadow = '0 4px 12px rgba(139, 92, 246, 0.3)';
-            });
-            
-            bulkUploadBtn.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
-                this.style.boxShadow = 'none';
-            });
-        }
+        // Close modal on backdrop click
+        const modal = document.getElementById('addProductModal');
+        if (modal) modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('show'); });
     });
-
-    // Helper function to get CSRF token
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
-    }
-
-    // Toast notification
-    function showToast(message, type = 'success') {
-        // Remove any existing toasts
-        const existingToasts = document.querySelectorAll('.custom-toast');
-        existingToasts.forEach(toast => toast.remove());
-        
-        const bgColors = {
-            success: '#28a745',
-            error: '#dc3545',
-            warning: '#ffc107',
-            info: '#17a2b8'
-        };
-        
-        const icons = {
-            success: 'fa-check-circle',
-            error: 'fa-exclamation-circle',
-            warning: 'fa-exclamation-triangle',
-            info: 'fa-info-circle'
-        };
-        
-        const toast = document.createElement('div');
-        toast.className = 'custom-toast';
-        toast.innerHTML = `
-            <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="toast-header" style="background-color: ${bgColors[type]}; color: white;">
-                    <strong class="mr-auto">${type.charAt(0).toUpperCase() + type.slice(1)}</strong>
-                    <button type="button" class="ml-2 mb-1 close text-white" onclick="this.parentElement.parentElement.parentElement.remove()">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="toast-body">
-                    <i class="fas ${icons[type]} mr-2"></i>
-                    ${message}
-                </div>
-            </div>
-        `;
-        
-        document.body.appendChild(toast);
-        
-        // Auto remove after 3 seconds
-        setTimeout(() => {
-            if (toast.parentNode) {
-                toast.remove();
-            }
-        }, 3000);
-    }
 </script>
 {% endblock %}

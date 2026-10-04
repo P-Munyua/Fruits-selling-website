@@ -7,7 +7,6 @@ from django.utils import timezone
 
 class CustomUser(AbstractUser):
     USER_TYPES = (
-        ('admin', 'Admin'),
         ('Hotel', 'Hotel'),
         ('restaurant', 'Restaurant'),
         ('hospital', 'Hospital'),
@@ -15,12 +14,10 @@ class CustomUser(AbstractUser):
         ('ngo/organization', 'NGO/Organization'),
         ('co_working spaces', 'Co-working Spaces'),
         ('Vegetable stores/supermarkets', 'Vegetable Stores/Supermarkets'),
-        ('catterers', 'Catterers'),
+        ('caterers', 'Caterers'),
         ('cloud kitchen', 'Cloud Kitchen'),
         ('bakery', 'Bakery'),
-        ('exporters', 'Exporters'),
         ('farmer', 'Farmer'),
-        ('individual', 'Individual Customer'),
     )
     
     user_type = models.CharField(max_length=30, choices=USER_TYPES, default='individual')

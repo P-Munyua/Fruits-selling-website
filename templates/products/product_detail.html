@@ -6,876 +6,330 @@
 {% block content %}
 <style>
     :root {
-        --primary-green: #2e7d32;
-        --light-green: #4caf50;
-        --dark-green: #1b5e20;
-        --cream: #f9f9f9;
-        --light-gray: #f5f5f5;
-        --medium-gray: #e0e0e0;
-        --dark-gray: #666666;
-        --white: #ffffff;
-        --text-dark: #333333;
-    }
-
-    .product-container {
-        background: var(--white);
-        min-height: 100vh;
-    }
-
-    /* Breadcrumb */
-    .breadcrumb {
-        background: transparent;
-        padding: 0.75rem 0;
-        margin-bottom: 2rem;
-        border-bottom: 1px solid var(--medium-gray);
-    }
-
-    .breadcrumb-item a {
-        color: var(--primary-green);
-        text-decoration: none;
-        font-size: 0.9rem;
-    }
-
-    .breadcrumb-item.active {
-        color: var(--dark-gray);
-    }
-
-    .breadcrumb-item + .breadcrumb-item::before {
-        color: var(--medium-gray);
-    }
-
-    /* Product Layout */
-    .product-layout {
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: 2rem;
-    }
-
-    @media (min-width: 768px) {
-        .product-layout {
-            grid-template-columns: 1fr 1fr;
-        }
-    }
-
-    /* Product Images */
-    .product-images {
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-    }
-
-    .main-image {
-        background: var(--light-gray);
-        border-radius: 12px;
-        overflow: hidden;
-        aspect-ratio: 1 / 1;
-    }
-
-    .main-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.3s ease;
-    }
-
-    .main-image:hover img {
-        transform: scale(1.02);
-    }
-
-    .thumbnails {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-    }
-
-    .thumbnail {
-        width: 5rem;
-        height: 5rem;
-        border-radius: 8px;
-        overflow: hidden;
-        border: 2px solid transparent;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        background: var(--light-gray);
-    }
-
-    .thumbnail.active {
-        border-color: var(--primary-green);
-    }
-
-    .thumbnail img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .thumbnail:hover {
-        transform: translateY(-2px);
-    }
-
-    /* Product Details */
-    .product-details {
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-    }
-
-    .product-title {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: var(--text-dark);
-        line-height: 1.2;
-        margin: 0;
-    }
-
-    .product-meta {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        align-items: center;
-        font-size: 0.9rem;
-        color: var(--dark-gray);
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--medium-gray);
-    }
-
-    .meta-item {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-    }
-
-    .meta-label {
-        font-weight: 500;
-        color: var(--text-dark);
-    }
-
-    .meta-value {
-        color: var(--primary-green);
-        text-decoration: none;
-        transition: opacity 0.3s ease;
-    }
-
-    .meta-value:hover {
-        opacity: 0.8;
-    }
-
-    /* Price Section */
-    .price-section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--medium-gray);
-    }
-
-    .current-price {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: var(--primary-green);
-        margin: 0;
-    }
-
-    .unit {
-        font-size: 1rem;
-        color: var(--dark-gray);
-        font-weight: 500;
-    }
-
-    /* Stock Status */
-    .stock-status {
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-
-    .stock-badge {
-        padding: 0.25rem 0.75rem;
-        border-radius: 9999px;
-        font-size: 0.85rem;
-        font-weight: 600;
-    }
-
-    .badge-in-stock {
-        background: #16a34a;
-        color: var(--white);
-    }
-
-    .badge-low-stock {
-        background: #d97706;
-        color: var(--white);
-    }
-
-    .badge-out-of-stock {
-        background: #dc2626;
-        color: var(--white);
-    }
-
-    .stock-quantity {
-        font-size: 0.9rem;
-        color: var(--dark-gray);
-    }
-
-    /* Description */
-    .description-section {
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--medium-gray);
-    }
-
-    .section-title {
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: var(--text-dark);
-        margin-bottom: 0.75rem;
-    }
-
-    .product-description {
-        color: var(--text-dark);
-        line-height: 1.6;
-        font-size: 0.95rem;
-    }
-
-    /* Add to Cart Form */
-    .add-to-cart-section {
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--medium-gray);
-    }
-
-    .cart-form {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        align-items: center;
-    }
-
-    .quantity-input {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .quantity-label {
-        font-weight: 500;
-        color: var(--text-dark);
-        font-size: 0.9rem;
-    }
-
-    .quantity-control {
-        display: flex;
-        align-items: center;
-        border: 1px solid var(--medium-gray);
-        border-radius: 6px;
-        overflow: hidden;
-        width: 120px;
-    }
-
-    .quantity-btn {
-        width: 2.5rem;
-        height: 2.5rem;
-        background: var(--light-gray);
-        border: none;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: background 0.3s ease;
-        font-size: 1rem;
-        color: var(--text-dark);
-    }
-
-    .quantity-btn:hover {
-        background: var(--medium-gray);
-    }
-
-    .quantity-input-field {
-        flex: 1;
-        text-align: center;
-        border: none;
-        outline: none;
-        font-size: 1rem;
-        font-weight: 500;
-        background: var(--white);
-        height: 2.5rem;
-    }
-
-    .btn-cart {
-        height: 2.5rem;
-        padding: 0 1.5rem;
-        background: var(--primary-green);
-        color: var(--white);
-        border: none;
-        border-radius: 6px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: 0.9rem;
-    }
-
-    .btn-cart:hover {
-        opacity: 0.9;
-    }
-
-    .btn-cart:disabled {
-        background: var(--medium-gray);
-        color: var(--dark-gray);
-        cursor: not-allowed;
-    }
-
-    /* Share Section */
-    .share-section {
-        padding-top: 1rem;
-    }
-
-    .share-title {
-        font-size: 0.9rem;
-        color: var(--dark-gray);
-        margin-bottom: 0.75rem;
-    }
-
-    .share-buttons {
-        display: flex;
-        gap: 0.75rem;
-    }
-
-    .share-btn {
-        width: 2.5rem;
-        height: 2.5rem;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--white);
-        text-decoration: none;
-        transition: transform 0.3s ease;
-    }
-
-    .share-btn:hover {
-        transform: translateY(-2px);
-    }
-
-    .btn-facebook {
-        background: #1877f2;
-    }
-
-    .btn-twitter {
-        background: #1da1f2;
-    }
-
-    .btn-whatsapp {
-        background: #25d366;
-    }
-
-    /* Related Products */
-    .related-products {
-        margin-top: 3rem;
-        padding-top: 2rem;
-        border-top: 1px solid var(--medium-gray);
-    }
-
-    .section-header {
-        margin-bottom: 1.5rem;
-    }
-
-    .section-header h3 {
-        font-size: 1.5rem;
-        font-weight: 600;
-        color: var(--text-dark);
-        margin: 0;
-    }
-
-    .products-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-        gap: 1.5rem;
-    }
-
-    .related-product-card {
-        background: var(--white);
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        border: 1px solid var(--medium-gray);
-        transition: all 0.3s ease;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .related-product-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        transform: translateY(-2px);
-    }
-
-    .related-product-image {
-        aspect-ratio: 1 / 1;
-        overflow: hidden;
-        background: var(--light-gray);
-    }
-
-    .related-product-image img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.3s ease;
-    }
-
-    .related-product-card:hover .related-product-image img {
-        transform: scale(1.05);
-    }
-
-    .related-product-info {
-        padding: 1rem;
-        flex-grow: 1;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .related-product-title {
-        font-size: 1rem;
-        font-weight: 600;
-        color: var(--text-dark);
-        margin-bottom: 0.5rem;
-        line-height: 1.3;
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        flex-grow: 1;
-    }
-
-    .related-product-price {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: var(--primary-green);
-        margin-bottom: 0.75rem;
-    }
-
-    .related-product-actions {
-        display: flex;
-        gap: 0.5rem;
-    }
-
-    .btn-view {
-        flex: 1;
-        background: transparent;
-        color: var(--primary-green);
-        border: 1px solid var(--primary-green);
-        padding: 0.4rem 0.75rem;
-        border-radius: 6px;
-        text-decoration: none;
-        text-align: center;
-        transition: all 0.3s ease;
-        font-size: 0.85rem;
-    }
-
-    .btn-view:hover {
-        background: var(--primary-green);
-        color: var(--white);
-    }
-
-    /* Empty State */
-    .empty-related {
-        text-align: center;
-        padding: 3rem 1rem;
-        color: var(--dark-gray);
-    }
-
-    /* Utility Classes */
-    .container {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 0 1rem;
-    }
-
-    @media (min-width: 768px) {
-        .container {
-            padding: 0 2rem;
-        }
-    }
-
-    /* Toast Notification */
-    .custom-toast {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        z-index: 9999;
-        min-width: 300px;
-    }
-
-    .custom-toast .toast {
-        border-radius: 8px;
-        overflow: hidden;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-
-    /* Form Validation Styles */
-    input[type="number"]:invalid {
-        border-color: #dc2626;
-    }
-
-    input[type="number"]:focus:invalid {
-        box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1);
-    }
+        --vg-green: #2e7d32;
+        --vg-green-dark: #1b5e20;
+        --vg-red: #d32f2f;
+        --vg-amber: #b45309;
+        --vg-ink: #1f2937;
+        --vg-muted: #6b7280;
+        --vg-line: #e9ecef;
+        --vg-bg: #f6f7f6;
+    }
+
+    .vgp { background: #fff; color: var(--vg-ink); min-height: 100vh; }
+    .vgp-wrap { max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+
+    .vgp-crumbs { display: flex; flex-wrap: wrap; gap: .4rem; padding: 1rem 0; font-size: .82rem; color: var(--vg-muted); }
+    .vgp-crumbs a { color: var(--vg-green); text-decoration: none; }
+    .vgp-crumbs span[aria-hidden] { color: #c4cbc6; }
+
+    .vgp-layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; }
+    @media (min-width: 820px) { .vgp-layout { grid-template-columns: 1.05fr 1fr; gap: 3rem; align-items: start; } }
+
+    /* ---------- Gallery ---------- */
+    .vgp-stage {
+        position: relative; background: #fff; border: 1px solid var(--vg-line);
+        border-radius: 20px; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+        padding: 1.5rem; overflow: hidden;
+    }
+    .vgp-stage img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .vgp-thumbs { display: flex; gap: .6rem; margin-top: .8rem; overflow-x: auto; }
+    .vgp-thumb {
+        flex: 0 0 4.5rem; height: 4.5rem; border-radius: 12px; border: 2px solid var(--vg-line);
+        background: #fff; padding: .3rem; cursor: pointer;
+    }
+    .vgp-thumb img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .vgp-thumb.active { border-color: var(--vg-green); }
+
+    /* ---------- Info ---------- */
+    .vgp-title { font-size: 1.55rem; line-height: 1.25; font-weight: 700; margin: 0 0 .6rem; }
+    .vgp-off {
+        display: inline-block; background: var(--vg-red); color: #fff; font-weight: 700; font-size: .75rem;
+        padding: .25rem .6rem; border-radius: 6px; margin-bottom: .9rem;
+    }
+
+    .vgp-price { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; margin-bottom: .2rem; }
+    .vgp-price .now { font-size: 2rem; font-weight: 800; }
+    .vgp-price .now small { font-size: 1rem; font-weight: 700; margin-right: .2rem; }
+    .vgp-price s { color: #9ca3af; font-size: 1rem; }
+    .vgp-price .save { color: var(--vg-red); font-weight: 700; font-size: .95rem; }
+    .vgp-unit { color: var(--vg-muted); font-size: .9rem; margin: 0 0 1rem; }
+
+    .vgp-stock { display: inline-flex; align-items: center; gap: .45rem; font-size: .85rem; font-weight: 600; margin-bottom: 1.1rem; }
+    .vgp-stock i { font-size: .5rem; }
+    .vgp-stock.in { color: #15803d; }
+    .vgp-stock.low { color: var(--vg-amber); }
+    .vgp-stock.out { color: var(--vg-red); }
+
+    .vgp-chip {
+        display: inline-flex; flex-direction: column; background: var(--vg-bg); border-radius: 12px;
+        padding: .6rem .9rem; margin: 0 .5rem .5rem 0; font-size: .78rem; color: var(--vg-muted);
+    }
+    .vgp-chip b { color: var(--vg-ink); font-size: .95rem; font-weight: 600; }
+
+    /* ---------- Accordions ---------- */
+    .vgp-acc { margin-top: .6rem; }
+    .vgp-acc details { background: var(--vg-bg); border-radius: 14px; margin-bottom: .6rem; }
+    .vgp-acc summary {
+        list-style: none; cursor: pointer; padding: 1rem 1.1rem; font-weight: 600;
+        display: flex; justify-content: space-between; align-items: center;
+    }
+    .vgp-acc summary::-webkit-details-marker { display: none; }
+    .vgp-acc summary::after { content: '+'; font-size: 1.4rem; font-weight: 300; line-height: 1; }
+    .vgp-acc details[open] summary::after { content: '\2212'; }
+    .vgp-acc .inner { padding: 0 1.1rem 1.1rem; font-size: .93rem; line-height: 1.65; }
+    .vgp-acc .inner p { margin: 0 0 .6rem; }
+    .vgp-acc dl { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1.2rem; margin: 0; }
+    .vgp-acc dt { color: var(--vg-muted); }
+    .vgp-acc dd { margin: 0; font-weight: 500; }
+
+    /* ---------- Buy bar ---------- */
+    .vgp-bar {
+        position: sticky; bottom: 0; z-index: 15; background: #fff;
+        border-top: 1px solid var(--vg-line); margin-top: 1.5rem; padding: .8rem 0 calc(.8rem + env(safe-area-inset-bottom, 0px));
+    }
+    .vgp-bar form { display: flex; gap: .8rem; align-items: center; max-width: 1100px; margin: 0 auto; padding: 0 1rem; }
+    .vgp-step { display: flex; align-items: center; background: var(--vg-bg); border-radius: 12px; }
+    .vgp-step button {
+        width: 2.8rem; height: 3rem; border: 0; background: none; font-size: 1.3rem; color: var(--vg-green);
+        cursor: pointer; font-weight: 600;
+    }
+    .vgp-step input {
+        width: 2.8rem; height: 3rem; border: 0; background: none; text-align: center; font-size: 1rem; font-weight: 700;
+        -moz-appearance: textfield;
+    }
+    .vgp-step input::-webkit-outer-spin-button, .vgp-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .vgp-cta {
+        flex: 1; height: 3rem; border: 0; border-radius: 12px; background: var(--vg-green); color: #fff;
+        font-size: 1rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: .6rem;
+    }
+    .vgp-cta:hover { background: var(--vg-green-dark); }
+    .vgp-cta:disabled { opacity: .7; cursor: default; }
+    .vgp-oos { text-align: center; color: var(--vg-red); font-weight: 600; padding: .3rem 1rem; }
+
+    /* ---------- Related ---------- */
+    .vgp-related { margin: 2.5rem 0 3rem; }
+    .vgp-related h2 { font-size: 1.25rem; margin: 0 0 1rem; }
+    .vgp-rgrid { display: grid; gap: .8rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (min-width: 720px) { .vgp-rgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+    .vgp-rcard { display: block; text-decoration: none; color: inherit; border: 1px solid var(--vg-line); border-radius: 16px; overflow: hidden; background: #fff; }
+    .vgp-rcard:hover { box-shadow: 0 8px 24px rgba(0,0,0,.07); }
+    .vgp-rimg { aspect-ratio: 1 / 1; padding: .8rem; background: #fff; }
+    .vgp-rimg img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+    .vgp-rinfo { padding: .2rem .85rem .9rem; }
+    .vgp-rinfo h3 { font-size: .9rem; font-weight: 500; margin: 0 0 .3rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .vgp-rinfo p { margin: 0; font-weight: 800; }
+    .vgp-rinfo small { color: var(--vg-muted); font-weight: 400; }
+
+    .vg-toast {
+        position: fixed; left: 50%; bottom: 5.5rem; transform: translateX(-50%); z-index: 9999;
+        display: flex; align-items: center; gap: .6rem; color: #fff; font-size: .9rem;
+        padding: .75rem 1.1rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: 92vw;
+    }
+    .vg-toast button { background: none; border: 0; color: #fff; font-size: 1.1rem; cursor: pointer; margin-left: .4rem; }
 </style>
 
-<div class="product-container">
-    <div class="container">
-        <!-- Breadcrumb -->
-        <nav aria-label="breadcrumb" class="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'products:shop' %}">Shop</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'products:category' product.category.slug %}">{{ product.category.name }}</a></li>
-                <li class="breadcrumb-item active">{{ product.get_full_name }}</li>
-            </ol>
+<div class="vgp">
+    <div class="vgp-wrap">
+        <nav class="vgp-crumbs" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}">Home</a><span aria-hidden="true">/</span>
+            <a href="{% url 'products:shop' %}">Shop</a><span aria-hidden="true">/</span>
+            <a href="{% url 'products:category' product.category.slug %}">{{ product.category.name }}</a>
         </nav>
 
-        <!-- Product Content -->
-        <div class="product-layout">
-            <!-- Product Images -->
-            <div class="product-images">
-                <div class="main-image">
+        <div class="vgp-layout">
+            <!-- Gallery -->
+            <div>
+                <div class="vgp-stage">
                     <img src="{{ product.image.url }}" alt="{{ product.name }}" id="mainImage">
                 </div>
-                
                 {% if product.images.all %}
-                <div class="thumbnails">
-                    <div class="thumbnail active" onclick="changeImage('{{ product.image.url }}')">
-                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
-                    </div>
+                <div class="vgp-thumbs">
+                    <button type="button" class="vgp-thumb active" data-src="{{ product.image.url }}" aria-label="Show main image">
+                        <img src="{{ product.image.url }}" alt="">
+                    </button>
                     {% for image in product.images.all %}
-                    <div class="thumbnail" onclick="changeImage('{{ image.image.url }}')">
-                        <img src="{{ image.image.url }}" alt="{{ product.name }}">
-                    </div>
+                    <button type="button" class="vgp-thumb" data-src="{{ image.image.url }}" aria-label="Show image {{ forloop.counter|add:1 }}">
+                        <img src="{{ image.image.url }}" alt="">
+                    </button>
                     {% endfor %}
                 </div>
                 {% endif %}
             </div>
 
-            <!-- Product Details -->
-            <div class="product-details">
-                <!-- Title -->
-                <h1 class="product-title">{{ product.get_full_name }}</h1>
+            <!-- Details -->
+            <div>
+                <h1 class="vgp-title">{{ product.get_full_name }}</h1>
 
-                <!-- Meta Information -->
-                <div class="product-meta">
-                    <div class="meta-item">
-                        <span class="meta-label">Category:</span>
-                        <a href="{% url 'products:category' product.category.slug %}" class="meta-value">
-                            {{ product.category.name }}
-                        </a>
-                    </div>
-                    
-                    {% if product.origin %}
-                    <div class="meta-item">
-                        <span class="meta-label">Origin:</span>
-                        <span class="meta-value">{{ product.origin }}</span>
-                    </div>
-                    {% endif %}
-                    
-                    {% if product.farmer %}
-                    <div class="meta-item">
-                        <span class="meta-label">Farmer:</span>
-                        <span class="meta-value">{{ product.farmer.farm_name }}</span>
-                    </div>
+                {% if product.discount_percentage %}
+                <span class="vgp-off">{{ product.discount_percentage }}% OFF</span>
+                {% endif %}
+
+                <div class="vgp-price">
+                    {% if product.discount_price %}
+                    <span class="now"><small>KES</small>{{ product.discount_price }}</span>
+                    <s>KES {{ product.price }}</s>
+                    {% if product.discount_percentage %}<span class="save">{{ product.discount_percentage }}% off</span>{% endif %}
+                    {% else %}
+                    <span class="now"><small>KES</small>{{ product.price }}</span>
                     {% endif %}
                 </div>
+                <p class="vgp-unit">per {{ product.get_unit_display }}{% if product.unit_weight %} &middot; {{ product.unit_weight }}{% endif %}</p>
 
-                <!-- Price -->
-                <div class="price-section">
-                    <p class="current-price">KES {{ product.price }}</p>
-                    <span class="unit">/ {{ product.get_unit_display }}</span>
-                    {% if product.unit_weight %}
-                    <small class="text-muted">{{ product.unit_weight }}</small>
-                    {% endif %}
-                </div>
-
-                <!-- Stock Status -->
-                <div class="stock-status">
-                    {% if in_stock %}
-                    <span class="stock-badge badge-in-stock">In Stock</span>
+                {% if in_stock %}
                     {% if product.inventory.quantity <= product.inventory.low_stock_threshold %}
-                    <span class="stock-quantity">(Only {{ product.inventory.quantity }} left!)</span>
-                    {% endif %}
+                    <span class="vgp-stock low"><i class="fas fa-circle"></i> Only {{ product.inventory.quantity }} left</span>
                     {% else %}
-                    <span class="stock-badge badge-out-of-stock">Out of Stock</span>
+                    <span class="vgp-stock in"><i class="fas fa-circle"></i> In stock</span>
+                    {% endif %}
+                {% else %}
+                    <span class="vgp-stock out"><i class="fas fa-circle"></i> Out of stock</span>
+                {% endif %}
+
+                <div>
+                    {% if product.farmer %}
+                    <span class="vgp-chip">Grown by <b>{{ product.farmer.farm_name }}</b></span>
+                    {% endif %}
+                    {% if product.origin %}
+                    <span class="vgp-chip">Origin <b>{{ product.origin }}</b></span>
                     {% endif %}
                 </div>
 
-                <!-- Description -->
-                <div class="description-section">
-                    <h3 class="section-title">Description</h3>
-                    <div class="product-description">
-                        {{ product.description|linebreaks }}
-                    </div>
-                </div>
-
-                <!-- Add to Cart -->
-                <div class="add-to-cart-section">
-                    {% if in_stock %}
-                    <form method="post" action="{% url 'orders:add_to_cart' product.id %}" class="cart-form add-to-cart-form">
-                        {% csrf_token %}
-                        <div class="quantity-input">
-                            <label for="quantity" class="quantity-label">Quantity:</label>
-                            <div class="quantity-control">
-                                <button type="button" class="quantity-btn" onclick="decreaseQuantity()">-</button>
-                                <input type="number" id="quantity" name="quantity" value="1" min="1" 
-                                       max="{{ product.inventory.quantity }}" class="quantity-input-field">
-                                <button type="button" class="quantity-btn" onclick="increaseQuantity()">+</button>
-                            </div>
+                <div class="vgp-acc">
+                    <details open>
+                        <summary>Description</summary>
+                        <div class="inner">{{ product.description|linebreaks }}</div>
+                    </details>
+                    <details>
+                        <summary>Information</summary>
+                        <div class="inner">
+                            <dl>
+                                <dt>Category</dt><dd>{{ product.category.name }}</dd>
+                                <dt>Sold by</dt><dd>{{ product.get_unit_display }}</dd>
+                                {% if product.unit_weight %}<dt>Size</dt><dd>{{ product.unit_weight }}</dd>{% endif %}
+                                {% if product.origin %}<dt>Origin</dt><dd>{{ product.origin }}</dd>{% endif %}
+                                {% if product.farmer %}<dt>Farmer</dt><dd>{{ product.farmer.farm_name }}</dd>{% endif %}
+                            </dl>
                         </div>
-                        <button type="submit" class="btn-cart add-to-cart-btn">
-                            <i class="fas fa-shopping-cart"></i> Add to Cart
-                        </button>
-                    </form>
-                    {% else %}
-                    <div class="alert alert-warning" style="background: #fef3c7; color: #92400e; padding: 1rem; border-radius: 6px; border: 1px solid #fbbf24;">
-                        <i class="fas fa-exclamation-triangle"></i> This product is currently out of stock.
-                    </div>
-                    {% endif %}
-                </div>
-
-                <!-- Share -->
-                <div class="share-section">
-                    <p class="share-title">Share this product:</p>
-                    <div class="share-buttons">
-                        <a href="#" class="share-btn btn-facebook">
-                            <i class="fab fa-facebook-f"></i>
-                        </a>
-                        <a href="#" class="share-btn btn-twitter">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="#" class="share-btn btn-whatsapp">
-                            <i class="fab fa-whatsapp"></i>
-                        </a>
-                    </div>
+                    </details>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Related Products -->
-        {% if related_products %}
-        <div class="related-products">
-            <div class="section-header">
-                <h3>Related Products</h3>
+    <!-- Sticky buy bar -->
+    <div class="vgp-bar">
+        {% if in_stock %}
+        <form method="post" action="{% url 'orders:add_to_cart' product.id %}" class="add-to-cart-form">
+            {% csrf_token %}
+            <div class="vgp-step">
+                <button type="button" onclick="stepQty(-1)" aria-label="Decrease quantity">&minus;</button>
+                <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.inventory.quantity }}" aria-label="Quantity">
+                <button type="button" onclick="stepQty(1)" aria-label="Increase quantity">+</button>
             </div>
-            <div class="products-grid">
-                {% for related_product in related_products %}
-                <div class="related-product-card">
-                    <div class="related-product-image">
-                        {% if related_product.image %}
-                        <img src="{{ related_product.image.url }}" alt="{{ related_product.name }}">
-                        {% else %}
-                        <div class="flex items-center justify-center h-full">
-                            <i class="fas fa-image text-gray-300 text-3xl"></i>
-                        </div>
-                        {% endif %}
+            <button type="submit" class="vgp-cta add-to-cart-btn"><i class="fas fa-shopping-cart"></i> Add to cart</button>
+        </form>
+        {% else %}
+        <p class="vgp-oos"><i class="fas fa-exclamation-triangle"></i> This product is currently out of stock.</p>
+        {% endif %}
+    </div>
+
+    <div class="vgp-wrap">
+        <section class="vgp-related">
+            <h2>You may also like</h2>
+            {% if related_products %}
+            <div class="vgp-rgrid">
+                {% for rp in related_products %}
+                <a href="{% url 'products:product_detail' rp.id %}" class="vgp-rcard">
+                    <div class="vgp-rimg">
+                        {% if rp.image %}<img src="{{ rp.image.url }}" alt="{{ rp.name }}" loading="lazy">{% endif %}
                     </div>
-                    <div class="related-product-info">
-                        <h4 class="related-product-title">{{ related_product.get_full_name }}</h4>
-                        <p class="related-product-price">KES {{ related_product.price }} / {{ related_product.get_unit_display }}</p>
-                        <div class="related-product-actions">
-                            <a href="{% url 'products:product_detail' related_product.id %}" class="btn-view">
-                                View Details
-                            </a>
-                        </div>
+                    <div class="vgp-rinfo">
+                        <h3>{{ rp.get_full_name }}</h3>
+                        <p>KES {{ rp.price }} <small>/ {{ rp.get_unit_display }}</small></p>
                     </div>
-                </div>
+                </a>
                 {% endfor %}
             </div>
-        </div>
-        {% else %}
-        <div class="related-products">
-            <div class="section-header">
-                <h3>Related Products</h3>
-            </div>
-            <div class="empty-related">
-                <p>No related products found.</p>
-            </div>
-        </div>
-        {% endif %}
+            {% else %}
+            <p style="color:var(--vg-muted)">No related products yet.</p>
+            {% endif %}
+        </section>
     </div>
 </div>
 
 <script>
-    // Change main image function
-    function changeImage(imageUrl) {
-        document.getElementById('mainImage').src = imageUrl;
-        
-        // Update active thumbnail
-        document.querySelectorAll('.thumbnail').forEach(thumb => {
-            thumb.classList.remove('active');
+    // Gallery
+    document.querySelectorAll('.vgp-thumb').forEach(thumb => {
+        thumb.addEventListener('click', () => {
+            document.getElementById('mainImage').src = thumb.dataset.src;
+            document.querySelectorAll('.vgp-thumb').forEach(t => t.classList.remove('active'));
+            thumb.classList.add('active');
         });
-        event.currentTarget.classList.add('active');
-    }
-
-    // Quantity controls
-    function increaseQuantity() {
-        const input = document.getElementById('quantity');
-        const max = parseInt(input.max);
-        let value = parseInt(input.value);
-        if (value < max) {
-            input.value = value + 1;
-        }
-    }
-
-    function decreaseQuantity() {
-        const input = document.getElementById('quantity');
-        const min = parseInt(input.min);
-        let value = parseInt(input.value);
-        if (value > min) {
-            input.value = value - 1;
-        }
-    }
-
-    // Add to cart functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const addToCartForm = document.querySelector('.add-to-cart-form');
-        if (addToCartForm) {
-            addToCartForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                // Check if user is authenticated
-                {% if not user.is_authenticated %}
-                    showToast('Please login to add items to cart', 'warning');
-                    return;
-                {% endif %}
-                
-                const btn = this.querySelector('.add-to-cart-btn');
-                const originalHTML = btn.innerHTML;
-                
-                // Show loading state
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding...';
-                btn.disabled = true;
-                
-                // Create FormData
-                const formData = new FormData(this);
-                
-                fetch(this.action, {
-                    method: 'POST',
-                    body: formData,
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    }
-                })
-                .then(response => {
-                    if (response.status === 403) {
-                        showToast('Please login to add items to cart', 'error');
-                        throw new Error('Not authenticated');
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    if (data.success) {
-                        showToast(data.message || 'Added to cart successfully!', 'success');
-                        
-                        // Update cart count in navbar
-                        const cartCountElements = document.querySelectorAll('.cart-count');
-                        cartCountElements.forEach(element => {
-                            element.textContent = `[${data.cart_count}]`;
-                        });
-                        
-                        // Reset button after delay
-                        setTimeout(() => {
-                            btn.innerHTML = originalHTML;
-                            btn.disabled = false;
-                        }, 1500);
-                    } else {
-                        showToast(data.message || 'Error adding to cart', 'error');
-                        btn.innerHTML = originalHTML;
-                        btn.disabled = false;
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    if (error.message !== 'Not authenticated') {
-                        showToast('Error adding to cart. Please try again.', 'error');
-                    }
-                    btn.innerHTML = originalHTML;
-                    btn.disabled = false;
-                });
-            });
-        }
     });
 
-    // Helper function to get CSRF token
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-            const cookies = document.cookie.split(';');
-            for (let i = 0; i < cookies.length; i++) {
-                const cookie = cookies[i].trim();
-                if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                    break;
-                }
-            }
-        }
-        return cookieValue;
+    // Quantity
+    function stepQty(delta) {
+        const input = document.getElementById('quantity');
+        const min = parseInt(input.min) || 1;
+        const max = parseInt(input.max) || 999;
+        const next = (parseInt(input.value) || 1) + delta;
+        input.value = Math.min(Math.max(next, min), max);
     }
 
-    // Toast notification function
     function showToast(message, type = 'success') {
-        // Remove any existing toasts
-        const existingToasts = document.querySelectorAll('.custom-toast');
-        existingToasts.forEach(toast => toast.remove());
-        
-        const bgColors = {
-            success: '#28a745',
-            error: '#dc3545',
-            warning: '#ffc107',
-            info: '#17a2b8'
-        };
-        
-        const icons = {
-            success: 'fa-check-circle',
-            error: 'fa-exclamation-circle',
-            warning: 'fa-exclamation-triangle',
-            info: 'fa-info-circle'
-        };
-        
-        const toast = document.createElement('div');
-        toast.className = 'custom-toast';
-        toast.innerHTML = `
-            <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
-                <div class="toast-header" style="background-color: ${bgColors[type]}; color: white;">
-                    <strong class="mr-auto">${type.charAt(0).toUpperCase() + type.slice(1)}</strong>
-                    <button type="button" class="ml-2 mb-1 close text-white" onclick="this.parentElement.parentElement.parentElement.remove()">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="toast-body">
-                    <i class="fas ${icons[type]} mr-2"></i>
-                    ${message}
-                </div>
-            </div>
-        `;
-        
-        document.body.appendChild(toast);
-        
-        // Auto remove after 3 seconds
-        setTimeout(() => {
-            if (toast.parentNode) {
-                toast.remove();
-            }
-        }, 3000);
+        document.querySelectorAll('.vg-toast').forEach(t => t.remove());
+        const colors = { success: '#16a34a', error: '#dc2626', warning: '#d97706', info: '#0284c7' };
+        const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', warning: 'fa-exclamation-triangle', info: 'fa-info-circle' };
+        const el = document.createElement('div');
+        el.className = 'vg-toast';
+        el.style.background = colors[type] || colors.info;
+        el.setAttribute('role', 'status');
+        el.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i><span></span><button type="button" aria-label="Dismiss">&times;</button>`;
+        el.querySelector('span').textContent = message;
+        el.querySelector('button').onclick = () => el.remove();
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
     }
 
-    // Update quantity input validation
-    document.getElementById('quantity').addEventListener('change', function() {
-        const max = parseInt(this.max);
-        const value = parseInt(this.value);
-        
-        if (value > max) {
-            this.value = max;
-            showToast(`Maximum quantity is ${max}`, 'warning');
-        } else if (value < 1) {
-            this.value = 1;
-            showToast('Minimum quantity is 1', 'warning');
+    document.addEventListener('DOMContentLoaded', function () {
+        const qty = document.getElementById('quantity');
+        if (qty) {
+            qty.addEventListener('change', function () {
+                const max = parseInt(this.max), value = parseInt(this.value);
+                if (value > max) { this.value = max; showToast(`Only ${max} available`, 'warning'); }
+                else if (!value || value < 1) { this.value = 1; }
+            });
         }
+
+        const form = document.querySelector('.add-to-cart-form');
+        if (!form) return;
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            {% if not user.is_authenticated %}
+            showToast('Please log in to add items to your cart', 'warning');
+            return;
+            {% endif %}
+            const btn = this.querySelector('.add-to-cart-btn');
+            const original = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Adding';
+            btn.disabled = true;
+
+            fetch(this.action, { method: 'POST', body: new FormData(this), headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(r => { if (r.status === 403) throw new Error('auth'); return r.json(); })
+            .then(data => {
+                if (!data.success) throw new Error(data.message || 'Could not add to cart');
+                showToast(data.message || 'Added to cart');
+                document.querySelectorAll('.cart-count').forEach(el => el.textContent = `[${data.cart_count}]`);
+                btn.innerHTML = '<i class="fas fa-check"></i> Added';
+                setTimeout(() => { btn.innerHTML = original; btn.disabled = false; }, 1300);
+            })
+            .catch(err => {
+                showToast(err.message === 'auth' ? 'Please log in to add items to your cart' : err.message, 'error');
+                btn.innerHTML = original;
+                btn.disabled = false;
+            });
+        });
     });
 </script>
 {% endblock %}

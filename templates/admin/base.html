@@ -515,6 +515,11 @@
                         <span class="badge-notification">{{ pending_orders_count }}</span>
                         {% endif %}
                     </a>
+
+                    <a class="nav-link" href="{% url 'quickbooks_sync:dashboard' %}">
+        <i class="fas fa-file-invoice"></i>
+        <span>QuickBooks</span>
+    </a>
                     
                     <a class="nav-link {% if request.resolver_match.url_name == 'reports' %}active{% endif %}" href="{% url 'admin_dashboard:reports' %}">
                         <i class="fas fa-chart-bar"></i>

@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}Connect QuickBooks{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4><i class="fas fa-link"></i> Connect QuickBooks</h4>
+                </div>
+                <div class="card-body">
+                    {% if is_connected %}
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle"></i>
+                            QuickBooks is connected!
+                            {% if token_expires %}
+                                <small>(Expires: {{ token_expires|date:"Y-m-d H:i" }})</small>
+                            {% endif %}
+                        </div>
+                        <div class="text-center">
+                            <a href="{% url 'quickbooks_sync:dashboard' %}" class="btn btn-primary">
+                                <i class="fas fa-tachometer-alt"></i> Dashboard
+                            </a>
+                            <a href="{% url 'quickbooks_sync:disconnect' %}" class="btn btn-danger">
+                                <i class="fas fa-unlink"></i> Disconnect
+                            </a>
+                        </div>
+                    {% else %}
+                        <div class="text-center mb-4">
+                            <img src="https://developer.intuit.com/assets/img/qbo-logo.svg" 
+                                 alt="QuickBooks" style="height: 80px;">
+                            <h5>Connect QuickBooks Online</h5>
+                            <p class="text-muted">Automatic invoice creation for orders</p>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <ul class="mb-0">
+                                <li>You'll be redirected to QuickBooks to authorize access</li>
+                                <li>This is a secure OAuth 2.0 connection</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <a href="{{ auth_url }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-connectdevelop"></i> Connect to QuickBooks
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Important</h5>
+                </div>
+                <div class="card-body">
+                    <p>Before connecting, ensure:</p>
+                    <ol>
+                        <li>Redirect URI in QuickBooks app: <code>{{ redirect_uri }}</code></li>
+                        <li>Using <strong>Sandbox</strong> environment</li>
+                        <li>Client ID and Client Secret are correct</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -74,6 +74,46 @@
                         <p class="small">A confirmation email has been sent to <strong>{{ order.email }}</strong></p>
                         <p class="small">Need help? Contact us at <strong>+25406178795</strong> or <strong>info@veggaloreafrica.com</strong></p>
                     </div>
+
+                    <!-- Add this to your order_confirmation.html -->
+<!-- Add this section to your order confirmation template -->
+{% if quickbooks_info %}
+<div class="card mb-3">
+    <div class="card-header" style="background: {% if quickbooks_info.created %}#16a34a{% else %}#ea8000{% endif %}; color: white;">
+        <i class="fas {% if quickbooks_info.created %}fa-check-circle{% else %}fa-exclamation-triangle{% endif %}"></i>
+        QuickBooks Invoice Status
+    </div>
+    <div class="card-body">
+        {% if quickbooks_info.created %}
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <i class="fas fa-file-invoice" style="font-size: 2rem; color: #16a34a;"></i>
+                <div>
+                    <p style="margin: 0; font-weight: 600;">Invoice Created Successfully</p>
+                    <p style="margin: 0; font-size: 0.9rem; color: #666;">
+                        Invoice #{{ quickbooks_info.invoice_number }} has been created in QuickBooks.
+                    </p>
+                    <p style="margin: 0; font-size: 0.8rem; color: #888;">
+                        Invoice ID: {{ quickbooks_info.invoice_id }}
+                    </p>
+                </div>
+            </div>
+        {% else %}
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <i class="fas fa-clock" style="font-size: 2rem; color: #ea8000;"></i>
+                <div>
+                    <p style="margin: 0; font-weight: 600;">Invoice Pending</p>
+                    <p style="margin: 0; font-size: 0.9rem; color: #666;">
+                        {{ quickbooks_info.message }}
+                    </p>
+                    <p style="margin: 0; font-size: 0.8rem; color: #888;">
+                        The invoice will be created automatically when QuickBooks is connected.
+                    </p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
                 </div>
             </div>
         </div>

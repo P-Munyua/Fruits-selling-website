@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary-green: #2e7d32; /* Updated to deep green */
-            --light-green: #4caf50;   /* Lighter shade of deep green */
-            --dark-green: #1b5e20;    /* Darker shade of deep green */
+            --primary-green: #2e7d32;
+            --light-green: #4caf50;
+            --dark-green: #1b5e20;
             --cream: #f9f9f9;
             --light-gray: #f5f5f5;
             --medium-gray: #e0e0e0;
@@ -41,32 +41,59 @@
             padding: 0 15px;
         }
         
-        /* Header Styles */
+        /* ============================================
+           TOP HEADER - FULLY RESPONSIVE
+           ============================================ */
         .top-header {
             background-color: var(--primary-green);
             color: var(--white);
-            padding: 10px 0;
-            font-size: 14px;
+            padding: 6px 0;
+            font-size: 13px;
+            line-height: 1.3;
         }
         
         .top-header .container {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 4px;
         }
         
         .contact-info {
             display: flex;
-            gap: 20px;
+            gap: 18px;
+            flex-wrap: wrap;
+            align-items: center;
         }
         
         .contact-info span {
             display: flex;
             align-items: center;
             gap: 5px;
+            white-space: nowrap;
         }
         
-        /* Navigation - UPDATED FOR CENTERED MENU */
+        .contact-info i {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .header-text {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        
+        .header-text i {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        /* ============================================
+           NAVIGATION
+           ============================================ */
         .navbar {
             background-color: var(--white);
             box-shadow: 0 2px 10px rgba(0,0,0,0.1);
@@ -176,6 +203,7 @@
             flex: 1;
             display: flex;
             justify-content: flex-end;
+            margin-right: 1.6rem;
         }
         
         .cart-count {
@@ -190,6 +218,7 @@
             display: none;
             flex-direction: column;
             cursor: pointer;
+            margin-right: 1.5rem;
         }
         
         .mobile-toggle span {
@@ -200,7 +229,9 @@
             transition: 0.3s;
         }
         
-        /* Hero Section */
+        /* ============================================
+           HERO SECTION
+           ============================================ */
         .hero-section {
             position: relative;
             height: 65vh;
@@ -228,7 +259,6 @@
             opacity: 1;
         }
         
-        /* Updated slides with 4 total images */
         .slide-1 {
             background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1540420773420-3366772f4999?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80');
         }
@@ -344,7 +374,9 @@
             background: var(--white);
         }
         
-        /* Delivery Banner */
+        /* ============================================
+           DELIVERY BANNER
+           ============================================ */
         .delivery-banner {
             background: var(--light-gray);
             padding: 20px 0;
@@ -359,7 +391,9 @@
             font-size: 1.5rem;
         }
         
-        /* Stats Section */
+        /* ============================================
+           STATS SECTION
+           ============================================ */
         .stats-section {
             padding: 60px 0;
             background: var(--white);
@@ -397,7 +431,9 @@
             font-weight: 500;
         }
         
-        /* Mission Section */
+        /* ============================================
+           MISSION SECTION
+           ============================================ */
         .mission-section {
             padding: 80px 0;
             background: var(--cream);
@@ -447,7 +483,85 @@
             font-size: 1.5rem;
         }
         
-        /* Products Section */
+        .mission-item .value-tag {
+            display: inline-block;
+            background: var(--primary-green);
+            color: var(--white);
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+        
+        /* ============================================
+           CORE VALUES SECTION
+           ============================================ */
+        .core-values-section {
+            padding: 80px 0;
+            background: var(--white);
+        }
+        
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .value-card {
+            background: var(--cream);
+            padding: 30px 25px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary-green);
+            transition: all 0.3s ease;
+            border: 1px solid var(--medium-gray);
+            border-left-width: 5px;
+        }
+        
+        .value-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .value-number {
+            display: inline-block;
+            background: var(--primary-green);
+            color: var(--white);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        .value-card h3 {
+            color: var(--primary-green);
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+        
+        .value-card .value-sub {
+            font-weight: 500;
+            color: var(--dark-gray);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+        
+        .value-card p {
+            color: var(--text-dark);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+        
+        /* ============================================
+           PRODUCTS SECTION
+           ============================================ */
         .products-section {
             padding: 80px 0;
             background: var(--white);
@@ -481,6 +595,12 @@
             align-items: center;
             justify-content: center;
             color: var(--dark-gray);
+        }
+        
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
         
         .product-image i {
@@ -523,7 +643,9 @@
             background: var(--dark-green);
         }
         
-        /* CTA Section */
+        /* ============================================
+           CTA SECTION
+           ============================================ */
         .cta-section {
             padding: 80px 0;
             background: var(--primary-green);
@@ -558,7 +680,59 @@
             box-shadow: 0 10px 20px rgba(0,0,0,0.2);
         }
         
-        /* Footer */
+        /* ============================================
+           ADVERTISEMENTS SECTION
+           ============================================ */
+        .advertisements-section {
+            padding: 80px 0;
+            background: var(--light-gray);
+        }
+        
+        .ads-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .ad-item {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--medium-gray);
+            transition: transform 0.3s;
+            text-align: center;
+        }
+        
+        .ad-item:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        
+        .ad-item h3 {
+            color: var(--primary-green);
+            margin-bottom: 15px;
+        }
+        
+        .btn-outline {
+            display: inline-block;
+            padding: 8px 25px;
+            border: 2px solid var(--primary-green);
+            color: var(--primary-green);
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            margin-top: 15px;
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary-green);
+            color: var(--white);
+        }
+        
+        /* ============================================
+           FOOTER
+           ============================================ */
         .footer {
             background: var(--text-dark);
             color: var(--white);
@@ -618,13 +792,13 @@
             background: var(--primary-green);
         }
         
-        .contact-info p {
+        .footer-contact-info p {
             margin-bottom: 15px;
             display: flex;
             align-items: center;
         }
         
-        .contact-info i {
+        .footer-contact-info i {
             margin-right: 10px;
             color: var(--primary-green);
         }
@@ -636,7 +810,9 @@
             color: #ccc;
         }
         
-        /* Animations */
+        /* ============================================
+           ANIMATIONS
+           ============================================ */
         @keyframes fadeInUp {
             from {
                 opacity: 0;
@@ -648,12 +824,37 @@
             }
         }
         
-        /* Responsive Styles */
+        /* ============================================
+           RESPONSIVE STYLES
+           ============================================ */
+        
+        /* Tablet Landscape */
         @media (max-width: 992px) {
+            .top-header {
+                font-size: 12px;
+                padding: 5px 0;
+            }
+            
+            .top-header .container {
+                flex-direction: column;
+                gap: 3px;
+                text-align: center;
+            }
+            
+            .contact-info {
+                justify-content: center;
+                gap: 12px;
+            }
+            
+            .header-text {
+                justify-content: center;
+            }
+            
             .stats-grid,
             .mission-grid,
             .products-grid,
-            .ads-grid {
+            .ads-grid,
+            .values-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
             
@@ -666,7 +867,34 @@
             }
         }
         
+        /* Tablet Portrait & Mobile Landscape */
         @media (max-width: 768px) {
+            .top-header {
+                font-size: 11px;
+                padding: 4px 0;
+            }
+            
+            .top-header .container {
+                flex-direction: column;
+                gap: 2px;
+            }
+            
+            .contact-info {
+                flex-direction: column;
+                gap: 2px;
+                align-items: center;
+            }
+            
+            .contact-info span {
+                white-space: normal;
+                text-align: center;
+                justify-content: center;
+            }
+            
+            .header-text {
+                justify-content: center;
+            }
+            
             .mobile-toggle {
                 display: flex;
             }
@@ -682,6 +910,8 @@
                 padding: 80px 20px 20px;
                 transition: right 0.3s;
                 box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+                z-index: 999;
+                overflow-y: auto;
             }
             
             .nav-menu.active {
@@ -706,6 +936,10 @@
                 padding-left: 20px;
             }
             
+            .hero-section {
+                height: 55vh;
+            }
+            
             .hero-title {
                 font-size: 2rem;
             }
@@ -714,54 +948,249 @@
                 font-size: 1rem;
             }
             
-            .contact-info {
-                flex-direction: column;
-                gap: 5px;
-                margin-bottom: 10px;
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .stats-grid,
-            .mission-grid,
-            .products-grid,
-            .ads-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .footer-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .hero-title {
-                font-size: 1.8rem;
+            .hero-content {
+                padding-top: 15vh;
             }
             
             .section-header h2 {
                 font-size: 2rem;
             }
+            
+            .cta-content h2 {
+                font-size: 1.8rem;
+            }
+            
+            .cta-content p {
+                font-size: 1rem;
+            }
+            
+            .stats-section,
+            .mission-section,
+            .core-values-section,
+            .products-section,
+            .cta-section,
+            .advertisements-section {
+                padding: 50px 0;
+            }
+            
+            .stat-item h3 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        /* Mobile Portrait */
+        @media (max-width: 576px) {
+            .top-header {
+                font-size: 10px;
+                padding: 3px 0;
+            }
+            
+            .contact-info {
+                gap: 1px;
+            }
+            
+            .contact-info i {
+                font-size: 10px;
+            }
+            
+            .header-text i {
+                font-size: 10px;
+            }
+            
+            .logo-tagline {
+                display: none;
+            }
+            
+            .logo-img {
+                height: 45px;
+            }
+            
+            .logo-main {
+                font-size: 18px;
+            }
+            
+            .navbar .container {
+                padding: 10px 0;
+            }
+            
+            .cart-icon {
+                margin-right: 0.8rem;
+            }
+            
+            .mobile-toggle {
+                margin-right: 0.5rem;
+            }
+            
+            .stats-grid,
+            .mission-grid,
+            .products-grid,
+            .ads-grid,
+            .values-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .hero-section {
+                height: 50vh;
+            }
+            
+            .hero-title {
+                font-size: 1.6rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 0.9rem;
+                padding: 0 15px;
+            }
+            
+            .hero-content {
+                padding-top: 12vh;
+            }
+            
+            .btn {
+                padding: 10px 24px;
+                font-size: 14px;
+            }
+            
+            .section-header h2 {
+                font-size: 1.7rem;
+            }
+            
+            .section-header p {
+                font-size: 0.9rem;
+                padding: 0 10px;
+            }
+            
+            .stat-item h3 {
+                font-size: 2rem;
+            }
+            
+            .stat-item p {
+                font-size: 0.95rem;
+            }
+            
+            .mission-item,
+            .value-card {
+                padding: 20px;
+            }
+            
+            .mission-item h3 {
+                font-size: 1.3rem;
+            }
+            
+            .value-card h3 {
+                font-size: 1.1rem;
+            }
+            
+            .cta-content h2 {
+                font-size: 1.5rem;
+            }
+            
+            .cta-content p {
+                font-size: 0.9rem;
+                padding: 0 10px;
+            }
+            
+            .ad-item {
+                padding: 20px;
+            }
+            
+            .ad-item h3 {
+                font-size: 1.2rem;
+            }
+            
+            .ad-item p {
+                font-size: 0.9rem;
+            }
+            
+            .prev-slide, .next-slide {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            
+            .dot {
+                width: 10px;
+                height: 10px;
+            }
+            
+            .footer {
+                padding: 40px 0 15px;
+            }
+            
+            .footer-col h3 {
+                font-size: 1.1rem;
+                margin-bottom: 15px;
+            }
+            
+            .footer-col a {
+                font-size: 0.9rem;
+            }
+            
+            .footer-bottom {
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* Extra Small Devices */
+        @media (max-width: 400px) {
+            .top-header {
+                font-size: 9px;
+                padding: 2px 0;
+            }
+            
+            .contact-info {
+                gap: 0;
+            }
+            
+            .logo-main {
+                font-size: 15px;
+            }
+            
+            .logo-img {
+                height: 38px;
+            }
+            
+            .hero-title {
+                font-size: 1.4rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 0.8rem;
+            }
+            
+            .btn {
+                padding: 8px 20px;
+                font-size: 13px;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Top Header -->
+    <!-- ============================================
+         TOP HEADER - FULLY RESPONSIVE
+         ============================================ -->
     <div class="top-header">
         <div class="container">
-            
-                <span><i class="fas fa-phone"></i> +25406178795</span>
-                
-            
+            <div class="contact-info">
+                <span><i class="fas fa-phone"></i> 0706178795</span>
+                <span><i class="fas fa-envelope"></i> info@veggaloreafrica.com</span>
+                <span><i class="fas fa-map-marker-alt"></i> Nyathuna along, Wangige-Ngecha Road</span>
+            </div>
             <div class="header-text">
-               <span><i class="fas fa-envelope"></i> info@veggaloreafrica.com</span>
+                <span><i class="fas fa-clock"></i> 24/7 Customer Support</span>
             </div>
         </div>
     </div>
 
-    <!-- Navigation - UPDATED FOR CENTERED MENU -->
+    <!-- Navigation -->
     <nav class="navbar">
         <div class="container">
             <div class="logo">
-                <!-- Logo image - make sure the path is correct -->
                 <img src="static/css/logo.png" alt="Veg Galore Africa" class="logo-img">
                 <div class="logo-text">
                     <div class="logo-main">VEG GALORE AFRICA</div>
@@ -779,7 +1208,7 @@
             <div class="cart-icon">
                 <a href="{% url 'orders:cart' %}">
                     <i class="fas fa-shopping-cart"></i>
-                    <span class="cart-count">[0]</span>
+                    <span class="cart-count">[{{ cart_count|default:0 }}]</span>
                 </a>
             </div>
             <div class="mobile-toggle">
@@ -790,7 +1219,7 @@
         </div>
     </nav>
 
-    <!-- Hero Section - UPDATED WITH 4 SLIDES -->
+    <!-- Hero Section -->
     <section class="hero-section">
         <div class="hero-slider">
             <div class="slide slide-1 active">
@@ -834,7 +1263,7 @@
         </div>
     </section>
 
-    <!-- Stats Section with Icons -->
+    <!-- Stats Section -->
     <section class="stats-section">
         <div class="container">
             <div class="stats-grid">
@@ -870,11 +1299,12 @@
         </div>
     </section>
 
-    <!-- Mission & Values Section -->
+    <!-- Mission & Vision Section -->
     <section class="mission-section">
         <div class="container">
             <div class="section-header">
-                <h2>Our Mission & Values</h2>
+                <h2>Our Mission & Vision</h2>
+                <p>Guiding principles that drive us to deliver excellence every day</p>
             </div>
             <div class="mission-grid">
                 <div class="mission-item">
@@ -882,21 +1312,63 @@
                         <i class="fas fa-bullseye fa-2x" style="color: var(--primary-green); margin-bottom: 20px;"></i>
                     </div>
                     <h3>Our Mission</h3>
-                    <p>To provide fresh, organic, and affordable produce to households across Africa while supporting local farmers and promoting sustainable agriculture.</p>
+                    <p>To provide fresh, high-quality, and traceable fruits and vegetables through efficient farm-to-kitchen delivery, while building lasting partnerships with customers and empowering farmers with reliable and fair market access.</p>
                 </div>
                 <div class="mission-item">
                     <div class="mission-icon">
                         <i class="fas fa-eye fa-2x" style="color: var(--primary-green); margin-bottom: 20px;"></i>
                     </div>
                     <h3>Our Vision</h3>
-                    <p>To become Africa's leading provider of fresh, organic produce, creating healthier communities and sustainable farming practices across the continent.</p>
+                    <p>To be Africa's most trusted and leading farm-to-market fresh produce company, delivering exceptional quality to every kitchen while creating sustainable growth for farmers, customers, and communities.</p>
                 </div>
                 <div class="mission-item">
                     <div class="mission-icon">
-                        <i class="fas fa-heart fa-2x" style="color: var(--primary-green); margin-bottom: 20px;"></i>
+                        <i class="fas fa-handshake fa-2x" style="color: var(--primary-green); margin-bottom: 20px;"></i>
                     </div>
-                    <h3>Core Values</h3>
-                    <p>Quality, Sustainability, Community Support, Transparency, and Customer Satisfaction drive everything we do at Veg Galore Africa.</p>
+                    <h3>Our Commitment</h3>
+                    <p>We are committed to quality, transparency, customer success, farmer prosperity, innovation, and responsible growth in everything we do.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Values Section -->
+    <section class="core-values-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Our Core Values</h2>
+                <p>The principles that guide our every decision and action</p>
+            </div>
+            <div class="values-grid">
+                <div class="value-card">
+                    <span class="value-number">1</span>
+                    <h3>Quality Without Compromise</h3>
+                    <p class="value-sub">Consistent premium produce everyday!</p>
+                </div>
+                <div class="value-card">
+                    <span class="value-number">2</span>
+                    <h3>Trust Through Transparency</h3>
+                    <p class="value-sub">Clear, ethical, and honest business practices.</p>
+                </div>
+                <div class="value-card">
+                    <span class="value-number">3</span>
+                    <h3>Customer Success</h3>
+                    <p class="value-sub">Our growth is tied to our customers' success.</p>
+                </div>
+                <div class="value-card">
+                    <span class="value-number">4</span>
+                    <h3>Farmer Prosperity</h3>
+                    <p class="value-sub">Creating sustainable opportunities for growers.</p>
+                </div>
+                <div class="value-card">
+                    <span class="value-number">5</span>
+                    <h3>Continuous Innovation</h3>
+                    <p class="value-sub">Improving systems, logistics, and service.</p>
+                </div>
+                <div class="value-card">
+                    <span class="value-number">6</span>
+                    <h3>Responsible Growth</h3>
+                    <p class="value-sub">Expanding while caring for people and the environment.</p>
                 </div>
             </div>
         </div>
@@ -910,46 +1382,26 @@
                 <p>Handpicked Fresh produce for you</p>
             </div>
             <div class="products-grid">
+                {% for product in featured_products %}
                 <div class="product-card">
                     <div class="product-image">
-                        <i class="fas fa-apple-alt"></i>
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <i class="fas fa-apple-alt"></i>
+                        {% endif %}
                     </div>
                     <div class="product-info">
-                        <h3 class="product-title">Fresh Tomatoes</h3>
-                        <p class="product-price">KES 150 / kg</p>
-                        <button class="btn-add-cart">Add to Cart</button>
+                        <h3 class="product-title">{{ product.name }}</h3>
+                        <p class="product-price">KES {{ product.price }} / {{ product.get_unit_display }}</p>
+                        <button class="btn-add-cart" data-product-id="{{ product.id }}">Add to Cart</button>
                     </div>
                 </div>
-                <div class="product-card">
-                    <div class="product-image">
-                        <i class="fas fa-seedling"></i>
+                {% empty %}
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                        <p>No featured products available at the moment.</p>
                     </div>
-                    <div class="product-info">
-                        <h3 class="product-title">Organic Avocados</h3>
-                        <p class="product-price">KES 200 / kg</p>
-                        <button class="btn-add-cart">Add to Cart</button>
-                    </div>
-                </div>
-                <div class="product-card">
-                    <div class="product-image">
-                        <i class="fas fa-leaf"></i>
-                    </div>
-                    <div class="product-info">
-                        <h3 class="product-title">Spinach & Kale</h3>
-                        <p class="product-price">KES 120 / bunch</p>
-                        <button class="btn-add-cart">Add to Cart</button>
-                    </div>
-                </div>
-                <div class="product-card">
-                    <div class="product-image">
-                        <i class="fas fa-spa"></i>
-                    </div>
-                    <div class="product-info">
-                        <h3 class="product-title">Fresh Coriander</h3>
-                        <p class="product-price">KES 80 / bunch</p>
-                        <button class="btn-add-cart">Add to Cart</button>
-                    </div>
-                </div>
+                {% endfor %}
             </div>
         </div>
     </section>
@@ -975,23 +1427,23 @@
             <div class="ads-grid">
                 <div class="ad-item">
                     <div class="ad-content">
-                        <h3>Farm Fresh Guarantee</h3>
-                        <p>All our produce is harvested within 24 hours of delivery to ensure maximum freshness and nutrition.</p>
-                        <a href="#" class="btn btn-outline">Learn More</a>
+                        <h3>Why Choose Us</h3>
+                        <p>We combine farm fresh goodness,professional logistics discipline,personalised customer detail, and the commitment of a long-term partner dedicated to your kitchen success.</p>
+                        <a href="#" class="btn-outline">Learn More</a>
                     </div>
                 </div>
                 <div class="ad-item">
                     <div class="ad-content">
                         <h3>Support Local Economy</h3>
                         <p>By choosing us, you directly support African farmers and contribute to sustainable agriculture.</p>
-                        <a href="#" class="btn btn-outline">Our Farmers</a>
+                        <a href="#" class="btn-outline">Our Farmers</a>
                     </div>
                 </div>
                 <div class="ad-item">
                     <div class="ad-content">
                         <h3>Convenient Delivery</h3>
                         <p>Get your fresh produce delivered to your doorstep at a time that's convenient for you.</p>
-                        <a href="#" class="btn btn-outline">Delivery Info</a>
+                        <a href="#" class="btn-outline">Delivery Info</a>
                     </div>
                 </div>
             </div>
@@ -1032,9 +1484,9 @@
                 </div>
                 <div class="footer-col">
                     <h3>Contact Us</h3>
-                    <div class="contact-info">
-                        <p><i class="fas fa-map-marker-alt"></i> Getathuru Road, Wangige, Kenya</p>
-                        <p><i class="fas fa-phone"></i> +254 610 78795</p>
+                    <div class="footer-contact-info">
+                        <p><i class="fas fa-map-marker-alt"></i> Nyathuna along, Wangige-Ngecha Road, Kenya</p>
+                        <p><i class="fas fa-phone"></i> 0706178795</p>
                         <p><i class="fas fa-envelope"></i> info@veggaloreafrica.com</p>
                     </div>
                 </div>
@@ -1046,9 +1498,8 @@
     </footer>
 
     <script>
-        // Hero Slider - Updated for 4 slides
+        // Hero Slider
         document.addEventListener('DOMContentLoaded', function() {
-            // Initialize hero slider
             const slides = document.querySelectorAll('.slide');
             const dots = document.querySelectorAll('.dot');
             const prevBtn = document.querySelector('.prev-slide');
@@ -1056,9 +1507,7 @@
             let currentSlide = 0;
             let slideInterval;
 
-            // Function to show a specific slide
             function showSlide(n) {
-                // Reset all slides
                 slides.forEach(slide => {
                     slide.classList.remove('active');
                 });
@@ -1066,33 +1515,27 @@
                     dot.classList.remove('active');
                 });
                 
-                // Set current slide
                 currentSlide = (n + slides.length) % slides.length;
                 slides[currentSlide].classList.add('active');
                 dots[currentSlide].classList.add('active');
             }
 
-            // Next slide function
             function nextSlide() {
                 showSlide(currentSlide + 1);
             }
 
-            // Previous slide function
             function prevSlide() {
                 showSlide(currentSlide - 1);
             }
 
-            // Start automatic slideshow
             function startSlideShow() {
                 slideInterval = setInterval(nextSlide, 5000);
             }
 
-            // Stop automatic slideshow
             function stopSlideShow() {
                 clearInterval(slideInterval);
             }
 
-            // Event listeners
             if (prevBtn && nextBtn) {
                 prevBtn.addEventListener('click', function() {
                     stopSlideShow();
@@ -1107,7 +1550,6 @@
                 });
             }
 
-            // Dot navigation
             dots.forEach((dot, index) => {
                 dot.addEventListener('click', function() {
                     stopSlideShow();
@@ -1116,7 +1558,6 @@
                 });
             });
 
-            // Start the slideshow
             startSlideShow();
 
             // Mobile menu toggle
@@ -1128,38 +1569,82 @@
                     navMenu.classList.toggle('active');
                     mobileToggle.classList.toggle('active');
                 });
+
+                // Close menu when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!navMenu.contains(e.target) && !mobileToggle.contains(e.target)) {
+                        navMenu.classList.remove('active');
+                        mobileToggle.classList.remove('active');
+                    }
+                });
             }
 
-            // Add to cart functionality
+            // Add to cart functionality with CSRF
             const addToCartButtons = document.querySelectorAll('.btn-add-cart');
             
             addToCartButtons.forEach(button => {
                 button.addEventListener('click', function() {
+                    const productId = this.dataset.productId;
                     const productCard = this.closest('.product-card');
                     const productName = productCard.querySelector('.product-title').textContent;
-                    const productPrice = productCard.querySelector('.product-price').textContent;
                     
-                    // Animation effect
-                    this.textContent = 'Added!';
-                    this.style.backgroundColor = '#2e7d32';
+                    // Get CSRF token
+                    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]');
+                    const token = csrftoken ? csrftoken.value : getCookie('csrftoken');
                     
-                    setTimeout(() => {
-                        this.textContent = 'Add to Cart';
-                        this.style.backgroundColor = '';
-                    }, 1500);
-                    
-                    // In a real implementation, you would send this data to your backend
-                    console.log(`Added to cart: ${productName} - ${productPrice}`);
-                    
-                    // Update cart count
-                    const cartCount = document.querySelector('.cart-count');
-                    let count = parseInt(cartCount.textContent.replace(/[\[\]]/g, ''));
-                    count++;
-                    cartCount.textContent = `[${count}]`;
+                    // Send AJAX request to add to cart
+                    fetch("{% url 'orders:add_to_cart' 0 %}".replace('0', productId), {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': token,
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ quantity: 1 })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            this.textContent = 'Added!';
+                            this.style.backgroundColor = '#2e7d32';
+                            
+                            // Update cart count
+                            const cartCount = document.querySelector('.cart-count');
+                            let count = parseInt(cartCount.textContent.replace(/[\[\]]/g, ''));
+                            count++;
+                            cartCount.textContent = `[${count}]`;
+                            
+                            setTimeout(() => {
+                                this.textContent = 'Add to Cart';
+                                this.style.backgroundColor = '';
+                            }, 1500);
+                        } else {
+                            alert(data.message || 'Error adding to cart');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert('Error adding to cart. Please try again.');
+                    });
                 });
             });
 
-            // Animate stats when they come into view
+            // Helper function to get CSRF cookie
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+
+            // Animate stats
             const statsSection = document.querySelector('.stats-section');
             const statItems = document.querySelectorAll('.stat-item h3');
             
@@ -1179,18 +1664,16 @@
                 });
             }
             
-            // Check if stats section is in viewport
             function isInViewport(element) {
                 const rect = element.getBoundingClientRect();
                 return (
                     rect.top >= 0 &&
                     rect.left >= 0 &&
                     rect.bottom <= (window.innerHeight || document.documentElement.clientHeight) &&
-                    rect.right <= (window.width || document.documentElement.clientWidth)
+                    rect.right <= (window.innerWidth || document.documentElement.clientWidth)
                 );
             }
             
-            // Check on scroll
             let statsAnimated = false;
             window.addEventListener('scroll', function() {
                 if (statsSection && !statsAnimated && isInViewport(statsSection)) {
@@ -1199,7 +1682,6 @@
                 }
             });
             
-            // Initial check
             if (statsSection && isInViewport(statsSection)) {
                 animateStats();
                 statsAnimated = true;

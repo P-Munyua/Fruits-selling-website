@@ -136,6 +136,36 @@ import string
 from weasyprint import HTML
 from django.conf import settings
 
+from quickbooks_sync.services import create_quickbooks_invoice
+import logging
+
+logger = logging.getLogger(__name__)
+
+# orders/views.py - Updated checkout with QuickBooks integration
+
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse, HttpResponse
+from django.template.loader import render_to_string
+from django.utils import timezone
+from decimal import Decimal
+from .models import Cart, CartItem, Order, OrderItem
+from products.models import Product
+import random
+import string
+from weasyprint import HTML
+from django.conf import settings
+
+# Import QuickBooks service
+from quickbooks_sync.services import create_quickbooks_invoice, check_quickbooks_connection
+from quickbooks_sync.models import QuickBooksToken
+import logging
+
+logger = logging.getLogger(__name__)
+
+# ... other imports and functions ...
+
 @farmer_shop_restriction
 @login_required
 def checkout(request):
@@ -165,17 +195,20 @@ def checkout(request):
         payment_method = request.POST.get('payment_method')
         notes = request.POST.get('notes', '')
         
-        # Calculate totals using Decimal throughout
+        # Calculate totals using Decimal
         subtotal = cart.total_price
         shipping_cost = Decimal('200.00')
         tax_rate = Decimal('0.14')
         tax = subtotal * tax_rate
         total_amount = subtotal + shipping_cost + tax
         
+        # Generate order number (now properly shortened for QuickBooks)
+        order_number = generate_order_number()
+        
         # Create order with all the required fields
         order = Order.objects.create(
             user=request.user,
-            order_number=generate_order_number(),
+            order_number=order_number,  # Now using the shortened format
             first_name=first_name,
             last_name=last_name,
             email=email,
@@ -188,7 +221,7 @@ def checkout(request):
             shipping_cost=shipping_cost,
             tax_amount=tax,
             total_amount=total_amount,
-            status='confirmed'  # Auto-confirm orders now
+            status='confirmed'  # Auto-confirm orders
         )
         
         # Create order items
@@ -203,9 +236,53 @@ def checkout(request):
         # Clear the cart
         cart.items.all().delete()
         
-        messages.success(request, f'Order #{order.order_number} placed successfully!')
+        # ===== CREATE QUICKBOOKS INVOICE AUTOMATICALLY =====
+        # Using the new unified function that handles everything
+        from quickbooks_sync.services import create_order_with_quickbooks_invoice
+        
+        quickbooks_result = None
+        try:
+            logger.info(f"Processing QuickBooks invoice for order #{order.order_number}")
+            
+            # Use the unified function that creates the invoice
+            result = create_order_with_quickbooks_invoice(order)
+            
+            if result.get('success'):
+                logger.info(f"✅ QuickBooks invoice created: {result.get('message')}")
+                quickbooks_result = {
+                    'created': True,
+                    'invoice_number': result.get('invoice_number', 'N/A'),
+                    'invoice_id': result.get('invoice_id', 'N/A'),
+                    'message': result.get('message')
+                }
+            else:
+                logger.warning(f"⚠️ QuickBooks invoice creation had issues: {result.get('message')}")
+                quickbooks_result = {
+                    'created': False,
+                    'message': result.get('message', 'QuickBooks invoice creation failed')
+                }
+                
+        except Exception as e:
+            logger.error(f"Error creating QuickBooks invoice: {str(e)}")
+            quickbooks_result = {
+                'created': False,
+                'message': f'QuickBooks sync error: {str(e)}'
+            }
+        
+        # Store QuickBooks result in session
+        request.session['quickbooks_invoice'] = quickbooks_result
+        
+        # Success message
+        success_message = f'Order #{order.order_number} placed successfully!'
+        if quickbooks_result and quickbooks_result.get('created'):
+            success_message += f' Invoice #{quickbooks_result.get("invoice_number")} created in QuickBooks.'
+        else:
+            success_message += ' QuickBooks invoice will be created later.'
+        
+        messages.success(request, success_message)
         return redirect('orders:order_confirmation', order_id=order.id)
     
+    # GET request - display checkout form
     # Calculate order summary for the template
     subtotal = cart.total_price
     shipping_cost = Decimal('200.00')
@@ -216,12 +293,15 @@ def checkout(request):
     # Auto-fill form with user data
     user_profile = request.user
     initial_data = {
-        'first_name': user_profile.username or '',
-        'last_name': user_profile.username or '',
+        'first_name': user_profile.first_name or user_profile.username,
+        'last_name': user_profile.last_name or '',
         'email': user_profile.email or '',
-        'phone': getattr(user_profile, 'phone_number', '') or '',
-
+        'phone': getattr(user_profile, 'phone_number', '') or getattr(user_profile, 'phone', '') or '',
     }
+    
+    # Check QuickBooks connection status for display
+    from quickbooks_sync.services import check_quickbooks_connection
+    qb_status = check_quickbooks_connection()
     
     context = {
         'cart': cart,
@@ -231,18 +311,26 @@ def checkout(request):
         'tax': tax,
         'total_amount': total_amount,
         'initial_data': initial_data,
+        'quickbooks_connected': qb_status.get('connected', False),
+        'quickbooks_message': qb_status.get('message', ''),
     }
     return render(request, 'orders/checkout.html', context)
-
 # ... rest of your views ...
 
 # ... rest of your views ...
+# orders/views.py - Updated order_confirmation
+
 @farmer_shop_restriction
 @login_required
 def order_confirmation(request, order_id):
     order = get_object_or_404(Order, id=order_id, user=request.user)
+    
+    # Get QuickBooks invoice info from session
+    quickbooks_info = request.session.pop('quickbooks_invoice', None)
+    
     context = {
-        'order': order
+        'order': order,
+        'quickbooks_info': quickbooks_info,
     }
     return render(request, 'orders/order_confirmation.html', context)
 
@@ -272,8 +360,28 @@ def generate_invoice_pdf(request, order_id):
     return response
 
 def generate_order_number():
-    return f"VGA{timezone.now().strftime('%Y%m%d')}{random.randint(1000, 9999)}"
-
+    """
+    Generate a unique order number for QuickBooks compatibility.
+    QuickBooks requires max 21 characters for DocNumber.
+    Format: VGA + YYMMDD + 4-digit random = 13 characters
+    """
+    import random
+    from django.utils import timezone
+    from orders.models import Order
+    
+    # Use 2-digit year, 2-digit month, 2-digit day (6 chars)
+    date_part = timezone.now().strftime('%y%m%d')  # e.g., 260812
+    random_part = str(random.randint(1000, 9999))  # e.g., 0001
+    
+    # 3 + 6 + 4 = 13 characters (well within 21 char limit)
+    order_number = f"VGA{date_part}{random_part}"
+    
+    # Check for uniqueness
+    while Order.objects.filter(order_number=order_number).exists():
+        random_part = str(random.randint(1000, 9999))
+        order_number = f"VGA{date_part}{random_part}"
+    
+    return order_number
 
 @login_required
 def order_history(request):

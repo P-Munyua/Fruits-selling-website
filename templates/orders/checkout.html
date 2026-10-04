@@ -4,353 +4,1352 @@
 {% block title %}Checkout - Veg Galore Africa{% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <!-- Payment Restriction Alert -->
-    {% if has_overdue_payments %}
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <h4 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i>Payment Restriction</h4>
-        <p class="mb-2">Your account has overdue payments. Please clear your outstanding balance to place new orders.</p>
-        <hr>
-        <p class="mb-0">
-            <strong>Overdue Days:</strong> {{ overdue_days }} days | 
-            <strong>Contact:</strong> +254 706 178 795
-        </p>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-    {% endif %}
+<style>
+    :root {
+        --primary-green: #2e7d32;
+        --dark-green: #1b5e20;
+        --light-green: #4caf50;
+        --light-gray: #f5f5f5;
+        --medium-gray: #e0e0e0;
+        --dark-gray: #666666;
+        --white: #ffffff;
+        --text-dark: #333333;
+        --danger: #dc2626;
+        --danger-dark: #b91c1c;
+        --warning: #ea8000;
+        --info: #0ea5e9;
+    }
 
-    <div class="row">
-        <div class="col-lg-8">
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fas fa-shopping-cart me-2"></i>Checkout</h4>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    html, body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        background: var(--light-gray);
+        color: var(--text-dark);
+    }
+
+    .checkout-wrapper {
+        background: var(--white);
+        min-height: 100vh;
+        padding: 1rem;
+    }
+
+    .checkout-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Page Header */
+    .page-header {
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 3px solid var(--primary-green);
+    }
+
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .page-header i {
+        font-size: 2rem;
+    }
+
+    /* Grid Layout */
+    .checkout-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+
+    @media (min-width: 768px) {
+        .checkout-grid {
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .checkout-grid {
+            grid-template-columns: 2.5fr 1.2fr;
+            gap: 2rem;
+        }
+    }
+
+    /* Card Styling */
+    .card {
+        background: var(--white);
+        border-radius: 12px;
+        border: 1px solid var(--medium-gray);
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        margin-bottom: 1.5rem;
+    }
+
+    .card:last-child {
+        margin-bottom: 0;
+    }
+
+    .card:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-header {
+        background: var(--primary-green);
+        color: var(--white);
+        padding: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-weight: 700;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .card-header i {
+        font-size: 1.5rem;
+    }
+
+    .card-header h2,
+    .card-header h3,
+    .card-header h4,
+    .card-header h5,
+    .card-header h6 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    @media (max-width: 767px) {
+        .card-body {
+            padding: 1rem;
+        }
+
+        .card-header {
+            padding: 1rem;
+        }
+
+        .card-header h2,
+        .card-header h3,
+        .card-header h4,
+        .card-header h5,
+        .card-header h6 {
+            font-size: 1rem;
+        }
+    }
+
+    /* Alert Styling */
+    .alert {
+        border-radius: 8px;
+        border: none;
+        padding: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .alert-danger {
+        background: #fee2e2;
+        border-left: 4px solid var(--danger);
+        color: #7f1d1d;
+    }
+
+    .alert-danger h4 {
+        color: var(--danger);
+        font-size: 1rem;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .alert-danger p {
+        margin: 0.25rem 0;
+        font-size: 0.9rem;
+    }
+
+    .alert-info {
+        background: #dbeafe;
+        border-left: 4px solid var(--info);
+        color: #0c2340;
+    }
+
+    .alert-info h6 {
+        color: var(--info);
+        margin: 0 0 0.5rem 0;
+        font-size: 0.95rem;
+    }
+
+    .alert-info p {
+        margin: 0.25rem 0;
+        font-size: 0.9rem;
+    }
+
+    .alert-warning {
+        background: #fef3c7;
+        border-left: 4px solid var(--warning);
+        color: #92400e;
+    }
+
+    .alert-warning p {
+        margin: 0.25rem 0;
+        font-size: 0.9rem;
+    }
+
+    .btn-close {
+        background: none;
+        border: none;
+        color: inherit;
+        cursor: pointer;
+        font-size: 1.5rem;
+        padding: 0;
+        opacity: 0.7;
+        transition: opacity 0.2s ease;
+    }
+
+    .btn-close:hover {
+        opacity: 1;
+    }
+
+    /* Form Styling */
+    .form-section-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin: 1.5rem 0 1rem 0;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid var(--medium-gray);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .form-section-title:first-child {
+        margin-top: 0;
+    }
+
+    .form-section-title i {
+        font-size: 1.3rem;
+    }
+
+    .form-group {
+        margin-bottom: 1rem;
+    }
+
+    .form-label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+    }
+
+    .form-label.required::after {
+        content: " *";
+        color: var(--danger);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid var(--medium-gray);
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        background: var(--white);
+        color: var(--text-dark);
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: var(--primary-green);
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        background: var(--white);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 6rem;
+    }
+
+    .form-helper-text {
+        font-size: 0.75rem;
+        color: var(--dark-gray);
+        margin-top: 0.3rem;
+        display: block;
+    }
+
+    /* Form Row */
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .form-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (min-width: 768px) {
+        .form-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .form-row.full {
+        grid-template-columns: 1fr;
+    }
+
+    /* Checkbox & Radio */
+    .form-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.75rem;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        margin-bottom: 0.75rem;
+        cursor: pointer;
+    }
+
+    .form-check:hover {
+        background: var(--light-gray);
+    }
+
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.15rem;
+        cursor: pointer;
+        flex-shrink: 0;
+        border: 2px solid var(--medium-gray);
+        border-radius: 4px;
+        transition: all 0.2s ease;
+        accent-color: var(--primary-green);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary-green);
+        border-color: var(--primary-green);
+    }
+
+    .form-check-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+    }
+
+    .form-check-input[type="radio"] {
+        border-radius: 50%;
+    }
+
+    .form-check-label {
+        flex: 1;
+        margin: 0;
+        font-size: 0.95rem;
+        color: var(--text-dark);
+        cursor: pointer;
+    }
+
+    .form-check-label a {
+        color: var(--primary-green);
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .form-check-label a:hover {
+        text-decoration: underline;
+    }
+
+    .form-check-label .badge {
+        display: inline-block;
+        margin-left: 0.5rem;
+        padding: 0.25rem 0.6rem;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+
+    .badge-success {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .badge-info {
+        background: #cffafe;
+        color: #0c4a6e;
+    }
+
+    .badge-warning {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .badge-secondary {
+        background: #e5e7eb;
+        color: #4b5563;
+    }
+
+    .form-check-label.text-muted {
+        color: var(--dark-gray);
+    }
+
+    .form-check-label small {
+        display: block;
+        margin-top: 0.25rem;
+        color: var(--warning);
+        font-size: 0.75rem;
+    }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        gap: 0.5rem;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .btn-primary {
+        background: var(--primary-green);
+        color: var(--white);
+        width: 100%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: var(--dark-green);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--light-gray);
+        color: var(--text-dark);
+        border: 1px solid var(--medium-gray);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: var(--medium-gray);
+    }
+
+    .btn-lg {
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        width: 100%;
+    }
+
+    /* Order Summary */
+    .order-summary-section {
+        background: var(--light-gray);
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .order-summary-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--dark-gray);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 1rem;
+    }
+
+    .order-item {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .order-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .order-item-image {
+        width: 70px;
+        height: 70px;
+        border-radius: 8px;
+        object-fit: cover;
+        border: 1px solid var(--medium-gray);
+        flex-shrink: 0;
+        background: var(--white);
+    }
+
+    @media (max-width: 767px) {
+        .order-item-image {
+            width: 60px;
+            height: 60px;
+        }
+    }
+
+    .order-item-info {
+        flex: 1;
+    }
+
+    .order-item-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin: 0 0 0.25rem 0;
+    }
+
+    .order-item-details {
+        font-size: 0.8rem;
+        color: var(--dark-gray);
+        margin: 0;
+    }
+
+    .order-item-details small {
+        display: block;
+    }
+
+    .order-item-price {
+        font-weight: 700;
+        color: var(--primary-green);
+        font-size: 0.95rem;
+        text-align: right;
+        flex-shrink: 0;
+    }
+
+    .order-summary-totals {
+        border-top: 2px solid var(--medium-gray);
+        padding-top: 1rem;
+        margin-top: 1rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+        font-size: 0.9rem;
+    }
+
+    .summary-row-label {
+        color: var(--dark-gray);
+        font-weight: 500;
+    }
+
+    .summary-row-value {
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .summary-row.total {
+        border-top: 1px solid var(--medium-gray);
+        padding-top: 0.75rem;
+        margin-top: 0.75rem;
+        font-size: 1.05rem;
+    }
+
+    .summary-row.total .summary-row-label {
+        color: var(--text-dark);
+        font-weight: 700;
+    }
+
+    .summary-row.total .summary-row-value {
+        color: var(--primary-green);
+        font-size: 1.25rem;
+    }
+
+    /* Payment Details */
+    .payment-method-card {
+        background: var(--white);
+        border: 2px solid var(--medium-gray);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .payment-method-card:hover {
+        border-color: var(--primary-green);
+        box-shadow: 0 2px 8px rgba(46, 125, 50, 0.1);
+    }
+
+    .payment-method-card.active {
+        border-color: var(--primary-green);
+        background: #f0fde4;
+    }
+
+    .payment-method-title {
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .payment-details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .payment-detail-item {
+        background: var(--light-gray);
+        border-radius: 6px;
+        padding: 0.75rem;
+        text-align: center;
+    }
+
+    .payment-detail-label {
+        font-size: 0.7rem;
+        color: var(--dark-gray);
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+        display: block;
+    }
+
+    .payment-detail-value {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--primary-green);
+    }
+
+    .payment-card-icons {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: center;
+        margin-top: 0.5rem;
+    }
+
+    .payment-card-icons i {
+        font-size: 1.5rem;
+    }
+
+    /* Support Section */
+    .support-section {
+        background: var(--light-gray);
+        border-radius: 8px;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .support-item {
+        display: flex;
+        gap: 0.75rem;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .support-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .support-item-icon {
+        width: 2rem;
+        height: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--primary-green);
+        color: var(--white);
+        border-radius: 50%;
+        flex-shrink: 0;
+        font-size: 0.9rem;
+    }
+
+    .support-item-content {
+        flex: 1;
+    }
+
+    .support-item-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0 0 0.2rem 0;
+    }
+
+    .support-item-text {
+        font-size: 0.85rem;
+        color: var(--dark-gray);
+        margin: 0;
+    }
+
+    /* Modal */
+    .modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+    }
+
+    .modal.show {
+        display: flex;
+    }
+
+    .modal-content {
+        background: var(--white);
+        border-radius: 12px;
+        max-width: 42rem;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        background: var(--primary-green);
+        color: var(--white);
+        padding: 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 12px 12px 0 0;
+    }
+
+    .modal-header h5 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        color: var(--white);
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 1.5rem;
+    }
+
+    .modal-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .modal-body {
+        padding: 1.5rem;
+        color: var(--text-dark);
+    }
+
+    .modal-body h6 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin: 1.25rem 0 0.5rem 0;
+    }
+
+    .modal-body h6:first-child {
+        margin-top: 0;
+    }
+
+    .modal-body p {
+        font-size: 0.9rem;
+        line-height: 1.6;
+        margin: 0 0 0.75rem 0;
+        color: var(--dark-gray);
+    }
+
+    .modal-footer {
+        padding: 1rem 1.5rem;
+        border-top: 1px solid var(--medium-gray);
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    .modal-footer .btn {
+        flex: 1;
+    }
+
+    /* Toast */
+    .custom-toast {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        z-index: 9999;
+        max-width: 400px;
+        animation: slideIn 0.3s ease;
+    }
+
+    .toast-body {
+        background: var(--primary-green);
+        color: var(--white);
+        padding: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .toast-body.error {
+        background: var(--danger);
+    }
+
+    .toast-body.warning {
+        background: var(--warning);
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(400px);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: var(--white);
+        margin-left: auto;
+        cursor: pointer;
+        font-size: 1.2rem;
+        padding: 0;
+    }
+
+    /* Sticky Footer (Mobile) */
+    @media (max-width: 767px) {
+        .sticky-footer {
+            position: sticky;
+            bottom: 0;
+            background: var(--white);
+            border-top: 1px solid var(--medium-gray);
+            padding: 1rem;
+            z-index: 100;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.08);
+        }
+    }
+
+    /* Utility Classes */
+    .text-muted {
+        color: var(--dark-gray);
+    }
+
+    .text-danger {
+        color: var(--danger);
+    }
+
+    .text-warning {
+        color: var(--warning);
+    }
+
+    .text-success {
+        color: var(--light-green);
+    }
+
+    .d-none {
+        display: none;
+    }
+
+    .d-block {
+        display: block;
+    }
+
+    .me-2 {
+        margin-right: 0.5rem;
+    }
+
+    .ms-2 {
+        margin-left: 0.5rem;
+    }
+
+    .mb-0 {
+        margin-bottom: 0;
+    }
+
+    .mb-2 {
+        margin-bottom: 0.5rem;
+    }
+
+    .mb-3 {
+        margin-bottom: 1rem;
+    }
+
+    .mb-4 {
+        margin-bottom: 1.5rem;
+    }
+
+    .mt-3 {
+        margin-top: 1rem;
+    }
+
+    .mt-4 {
+        margin-top: 1.5rem;
+    }
+
+    @media (max-width: 480px) {
+        .form-label {
+            font-size: 0.85rem;
+        }
+
+        .form-input,
+        .form-select,
+        .form-textarea {
+            font-size: 16px;
+        }
+
+        .btn-lg {
+            padding: 0.85rem 1.5rem;
+            font-size: 0.95rem;
+        }
+    }
+</style>
+
+<div class="checkout-wrapper">
+    <div class="checkout-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-lock"></i> Secure Checkout
+            </h1>
+        </div>
+
+        <!-- Payment Restriction Alert -->
+        {% if has_overdue_payments %}
+        <div class="alert alert-danger">
+            <div style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                <i class="fas fa-exclamation-triangle" style="flex-shrink: 0; margin-top: 0.2rem;"></i>
+                <div style="flex: 1;">
+                    <h4>Payment Restriction</h4>
+                    <p>Your account has overdue payments. Please clear your outstanding balance to place new orders.</p>
+                    <p><strong>Overdue Days:</strong> {{ overdue_days }} days | <strong>Contact:</strong> +254 706 178 795</p>
                 </div>
-                <div class="card-body">
-                    <!-- Payment Status for Credit Customers -->
-                    {% if user.payment_terms.payment_days > 0 %}
-                    <div class="alert alert-info mb-4">
-                        <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Credit Account</h6>
-                        <p class="mb-1"><strong>Payment Terms:</strong> {{ user.payment_terms.payment_days }} days</p>
-                        <p class="mb-1"><strong>Status:</strong> {{ user.payment_terms.get_payment_status }}</p>
-                        {% if user.payment_terms.last_payment_date %}
-                        <p class="mb-0"><strong>Last Payment:</strong> {{ user.payment_terms.last_payment_date }}</p>
-                        {% endif %}
-                    </div>
-                    {% endif %}
+                <button class="btn-close" onclick="this.closest('.alert').remove()"></button>
+            </div>
+        </div>
+        {% endif %}
 
-                    <form method="post" id="checkoutForm" {% if has_overdue_payments %}onsubmit="return false;"{% endif %}>
-                        {% csrf_token %}
-                        
-                        <h5 class="mb-3 border-bottom pb-2"><i class="fas fa-user me-2"></i>Contact Information</h5>
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label for="firstName" class="form-label">First Name *</label>
-                                    <input type="text" class="form-control" id="firstName" name="first_name" required 
+        <div class="checkout-grid">
+            <!-- Main Checkout Form -->
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-file-invoice"></i>
+                        <h2>Order Details</h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Credit Account Info -->
+                        {% if user.payment_terms.payment_days > 0 %}
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle me-2"></i>Credit Account</h6>
+                            <p><strong>Payment Terms:</strong> {{ user.payment_terms.payment_days }} days</p>
+                            <p><strong>Status:</strong> {{ user.payment_terms.get_payment_status }}</p>
+                            {% if user.payment_terms.last_payment_date %}
+                            <p><strong>Last Payment:</strong> {{ user.payment_terms.last_payment_date }}</p>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <form method="post" id="checkoutForm" {% if has_overdue_payments %}onsubmit="return false;"{% endif %}>
+                            {% csrf_token %}
+                            
+                            <!-- Contact Information -->
+                            <h3 class="form-section-title">
+                                <i class="fas fa-user"></i> Contact Information
+                            </h3>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="firstName" class="form-label required">First Name</label>
+                                    <input type="text" class="form-input" id="firstName" name="first_name" required 
                                            value="{{ initial_data.first_name }}">
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label for="lastName" class="form-label">Last Name *</label>
-                                    <input type="text" class="form-control" id="lastName" name="last_name" required 
+                                <div class="form-group">
+                                    <label for="lastName" class="form-label required">Last Name</label>
+                                    <input type="text" class="form-input" id="lastName" name="last_name" required 
                                            value="{{ initial_data.last_name }}">
                                 </div>
                             </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label for="email" class="form-label">Email *</label>
-                                    <input type="email" class="form-control" id="email" name="email" required 
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="email" class="form-label required">Email</label>
+                                    <input type="email" class="form-input" id="email" name="email" required 
                                            value="{{ initial_data.email }}">
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group mb-3">
-                                    <label for="phone" class="form-label">Phone Number *</label>
-                                    <input type="tel" class="form-control" id="phone" name="phone" required 
+                                <div class="form-group">
+                                    <label for="phone" class="form-label required">Phone Number</label>
+                                    <input type="tel" class="form-input" id="phone" name="phone" required 
                                            value="{{ initial_data.phone }}" placeholder="+254700000000">
-                                    <small class="form-text text-muted">Format: +254XXX or 07XXX</small>
+                                    <span class="form-helper-text">Format: +254XXX or 07XXX</span>
                                 </div>
                             </div>
-                        </div>
-                        
-                        <h5 class="mb-3 mt-4 border-bottom pb-2"><i class="fas fa-truck me-2"></i>Shipping Address</h5>
-                        <div class="form-group mb-3">
-                            <label for="shippingAddress" class="form-label">Complete Shipping Address *</label>
-                            <textarea class="form-control" id="shippingAddress" name="shipping_address" rows="3" required 
-                                      placeholder="Street address, apartment, floor, city, postal code"></textarea>
-                        </div>
-                        
-                        <div class="form-group mb-3">
+
+                            <!-- Shipping Address -->
+                            <h3 class="form-section-title">
+                                <i class="fas fa-truck"></i> Shipping Address
+                            </h3>
+
+                            <div class="form-group form-row full">
+                                <label for="shippingAddress" class="form-label required">Complete Shipping Address</label>
+                                <textarea class="form-textarea" id="shippingAddress" name="shipping_address" required 
+                                          placeholder="Street address, apartment, floor, city, postal code"></textarea>
+                            </div>
+
+                            <!-- Billing Address Toggle -->
                             <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="sameBillingAddress" checked>
+                                <input type="checkbox" class="form-check-input" id="sameBillingAddress" checked>
                                 <label class="form-check-label" for="sameBillingAddress">
                                     Billing address same as shipping address
                                 </label>
                             </div>
-                        </div>
-                        
-                        <div class="form-group mb-3" id="billingAddressGroup" style="display: none;">
-                            <label for="billingAddress" class="form-label">Billing Address</label>
-                            <textarea class="form-control" id="billingAddress" name="billing_address" rows="3" 
-                                      placeholder="Enter your billing address if different from shipping"></textarea>
-                        </div>
-                        
-                        <h5 class="mb-3 mt-4 border-bottom pb-2"><i class="fas fa-credit-card me-2"></i>Payment Method</h5>
-                        <div class="form-group">
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="radio" name="payment_method" id="mpesa" value="mpesa" checked>
-                                <label class="form-check-label" for="mpesa">
-                                    <i class="fas fa-mobile-alt me-2"></i> M-Pesa Mobile Money
-                                    <span class="badge bg-success ms-2">Instant</span>
-                                </label>
+
+                            <div class="form-group form-row full" id="billingAddressGroup" style="display: none; margin-top: 1rem;">
+                                <label for="billingAddress" class="form-label">Billing Address</label>
+                                <textarea class="form-textarea" id="billingAddress" name="billing_address" 
+                                          placeholder="Enter your billing address if different from shipping"></textarea>
                             </div>
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="radio" name="payment_method" id="bank_transfer" value="bank_transfer">
-                                <label class="form-check-label" for="bank_transfer">
-                                    <i class="fas fa-university me-2"></i> Bank Transfer
-                                    <span class="badge bg-info ms-2">1-2 days</span>
-                                </label>
+
+                            <!-- Payment Method with updated details -->
+                            <h3 class="form-section-title">
+                                <i class="fas fa-credit-card"></i> Payment Method
+                            </h3>
+
+                            <div style="margin-bottom: 1.5rem;">
+                                <!-- M-Pesa -->
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="mpesa" value="mpesa" checked>
+                                    <label class="form-check-label" for="mpesa">
+                                        <i class="fas fa-mobile-alt"></i> M-Pesa Mobile Money
+                                        <span class="badge badge-success">Instant</span>
+                                        <br>
+                                        <small style="color: var(--dark-gray); font-size: 0.75rem;">Paybill: 303030 | Account: 3374#</small>
+                                    </label>
+                                </div>
+                                
+                                <!-- Bank Transfer - Updated with ABSA and NCBA -->
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="bank_transfer" value="bank_transfer">
+                                    <label class="form-check-label" for="bank_transfer">
+                                        <i class="fas fa-university"></i> Bank Transfer
+                                        <span class="badge badge-info">1-2 days</span>
+                                        <br>
+                                        <small style="color: var(--dark-gray); font-size: 0.75rem;">
+                                            ABSA: 2046585138 | NCBA: 5305300011
+                                        </small>
+                                    </label>
+                                </div>
+                                
+                                <!-- Pesalink -->
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="pesalink" value="pesalink">
+                                    <label class="form-check-label" for="pesalink">
+                                        <i class="fas fa-exchange-alt"></i> Pesalink
+                                        <span class="badge badge-success">Instant</span>
+                                        <br>
+                                        <small style="color: var(--dark-gray); font-size: 0.75rem;">
+                                            ABSA: 2046585138 | NCBA: 5305300011
+                                        </small>
+                                    </label>
+                                </div>
+                                
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="cheque" value="cheque">
+                                    <label class="form-check-label" for="cheque">
+                                        <i class="fas fa-file-invoice"></i> Cheque Payment
+                                        <span class="badge badge-warning">3-5 days</span>
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="card" value="card">
+                                    <label class="form-check-label" for="card">
+                                        <i class="fas fa-credit-card"></i> Credit/Debit Card
+                                        <span class="badge badge-success">Instant</span>
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="cash" value="cash" 
+                                           {% if user.payment_terms.payment_days > 0 %}disabled{% endif %}>
+                                    <label class="form-check-label {% if user.payment_terms.payment_days > 0 %}text-muted{% endif %}" for="cash">
+                                        <i class="fas fa-money-bill-wave"></i> Cash on Delivery
+                                        <span class="badge badge-secondary">Nairobi Only</span>
+                                        {% if user.payment_terms.payment_days > 0 %}
+                                        <small>Not available for credit accounts</small>
+                                        {% endif %}
+                                    </label>
+                                </div>
                             </div>
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="radio" name="payment_method" id="cheque" value="cheque">
-                                <label class="form-check-label" for="cheque">
-                                    <i class="fas fa-file-invoice me-2"></i> Cheque Payment
-                                    <span class="badge bg-warning ms-2">3-5 days</span>
-                                </label>
+
+                            <!-- Order Notes -->
+                            <h3 class="form-section-title">
+                                <i class="fas fa-clipboard"></i> Additional Information
+                            </h3>
+
+                            <div class="form-group form-row full">
+                                <label for="orderNotes" class="form-label">Order Notes (Optional)</label>
+                                <textarea class="form-textarea" id="orderNotes" name="notes" 
+                                          placeholder="Special instructions for delivery, access codes, etc."></textarea>
                             </div>
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="radio" name="payment_method" id="card" value="card">
-                                <label class="form-check-label" for="card">
-                                    <i class="fas fa-credit-card me-2"></i> Credit/Debit Card
-                                    <span class="badge bg-success ms-2">Instant</span>
-                                </label>
-                            </div>
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="payment_method" id="cash" value="cash" 
-                                       {% if user.payment_terms.payment_days > 0 %}disabled{% endif %}>
-                                <label class="form-check-label {% if user.payment_terms.payment_days > 0 %}text-muted{% endif %}" for="cash">
-                                    <i class="fas fa-money-bill-wave me-2"></i> Cash on Delivery
-                                    <span class="badge bg-secondary ms-2">Nairobi Only</span>
-                                    {% if user.payment_terms.payment_days > 0 %}
-                                    <small class="d-block text-warning">Not available for credit accounts</small>
-                                    {% endif %}
-                                </label>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group mt-4">
-                            <label for="orderNotes" class="form-label">Order Notes (Optional)</label>
-                            <textarea class="form-control" id="orderNotes" name="notes" rows="2" 
-                                      placeholder="Special instructions for delivery, access codes, etc."></textarea>
-                        </div>
-                        
-                        <div class="form-group mt-4">
-                            <div class="form-check">
+
+                            <!-- Terms & Conditions -->
+                            <div class="form-check" style="margin-top: 1.5rem;">
                                 <input class="form-check-input" type="checkbox" id="terms" required>
                                 <label class="form-check-label" for="terms">
-                                    I agree to the <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">terms and conditions</a> *
+                                    I agree to the <a href="#" onclick="openTermsModal(); return false;">terms and conditions</a>
                                 </label>
                             </div>
-                        </div>
-                        
-                        <button type="submit" class="btn btn-primary btn-lg w-100 mt-3" 
-                                {% if has_overdue_payments %}disabled{% endif %}>
-                            <i class="fas fa-check me-2"></i> 
-                            {% if has_overdue_payments %}
-                            Payment Restriction Active
-                            {% else %}
-                            Place Order - KES {{ total_amount|floatformat:2 }}
-                            {% endif %}
-                        </button>
 
-                        {% if has_overdue_payments %}
-                        <div class="alert alert-warning mt-3">
-                            <i class="fas fa-lock me-2"></i>
-                            <strong>Order placement disabled:</strong> Please contact accounts department to clear your outstanding balance.
-                        </div>
-                        {% endif %}
-                    </form>
-                </div>
-            </div>
-        </div>
-        
-        <div class="col-lg-4">
-            <!-- Order Summary -->
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-light">
-                    <h5 class="mb-0"><i class="fas fa-receipt me-2"></i>Order Summary</h5>
-                </div>
-                <div class="card-body">
-                    {% for item in cart_items %}
-                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
-                        <div class="d-flex align-items-center">
-                            {% if item.product.image %}
-                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" 
-                                 class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;">
-                            {% else %}
-                            <div class="bg-light rounded d-flex align-items-center justify-content-center me-2" 
-                                 style="width: 50px; height: 50px;">
-                                <i class="fas fa-image text-muted"></i>
-                            </div>
-                            {% endif %}
-                            <div>
-                                <h6 class="mb-0">{{ item.product.name }}</h6>
-                                <small class="text-muted">{{ item.quantity }} × KES {{ item.product.price }}</small>
-                                {% if item.product.variety %}
-                                <br><small class="text-muted">{{ item.product.variety }}</small>
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-primary btn-lg" style="margin-top: 1.5rem;"
+                                    {% if has_overdue_payments %}disabled{% endif %}>
+                                <i class="fas fa-check"></i> 
+                                {% if has_overdue_payments %}
+                                Payment Restriction Active
+                                {% else %}
+                                Place Order - KES {{ total_amount|floatformat:2 }}
                                 {% endif %}
+                            </button>
+
+                            {% if has_overdue_payments %}
+                            <div class="alert alert-warning" style="margin-top: 1rem;">
+                                <i class="fas fa-lock"></i> Order placement disabled: Please contact accounts to clear outstanding balance.
                             </div>
-                        </div>
-                        <span class="fw-bold">KES {{ item.total_price }}</span>
-                    </div>
-                    {% endfor %}
-                    
-                    <div class="border-top pt-3">
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal:</span>
-                            <span>KES {{ subtotal|floatformat:2 }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Shipping:</span>
-                            <span>KES {{ shipping_cost|floatformat:2 }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span>Tax (14%):</span>
-                            <span>KES {{ tax|floatformat:2 }}</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-3 pt-2 border-top">
-                            <strong class="h5">Total Amount:</strong>
-                            <strong class="h5 text-success">KES {{ total_amount|floatformat:2 }}</strong>
-                        </div>
+                            {% endif %}
+                        </form>
                     </div>
                 </div>
             </div>
-            
-            <!-- Payment Details -->
-            <div class="card shadow-sm mb-4">
-                <div class="card-header bg-info text-white">
-                    <h5 class="mb-0"><i class="fas fa-university me-2"></i>Payment Details</h5>
-                </div>
-                <div class="card-body">
-                    <!-- M-Pesa -->
-                    <div class="payment-method-item mb-4">
-                        <h6 class="text-success mb-3">
-                            <i class="fas fa-mobile-alt me-2"></i>M-Pesa
-                        </h6>
-                        <div class="card border-success">
-                            <div class="card-body py-3">
-                                <div class="row text-center">
-                                    <div class="col-6 border-end">
-                                        <strong class="d-block text-muted small">Paybill</strong>
-                                        <span class="text-success fw-bold h5">303030</span>
-                                    </div>
-                                    <div class="col-6">
-                                        <strong class="d-block text-muted small">Account</strong>
-                                        <span class="text-success fw-bold h5">3374#</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
 
-                    <!-- Bank Transfer -->
-                    <div class="payment-method-item mb-4">
-                        <h6 class="text-primary mb-3">
-                            <i class="fas fa-university me-2"></i>Bank Transfer
-                        </h6>
-                        <div class="card border-primary">
-                            <div class="card-body py-3">
-                                <div class="mb-2">
-                                    <strong class="d-block text-muted small">Account Name</strong>
-                                    <span class="text-primary fw-bold">Veg Galore Africa</span>
-                                </div>
-                                <div class="row">
-                                    <div class="col-6">
-                                        <strong class="d-block text-muted small">Account No</strong>
-                                        <span class="text-primary">2046585138</span>
-                                    </div>
-                                    <div class="col-6">
-                                        <strong class="d-block text-muted small">Bank</strong>
-                                        <span class="text-primary">Your Bank</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+            <!-- Sidebar - Order Summary & Payment Details -->
+            <div>
+                <!-- Order Summary Card -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-receipt"></i>
+                        <h3>Order Summary</h3>
                     </div>
-
-                    <!-- Cheque -->
-                    <div class="payment-method-item mb-4">
-                        <h6 class="text-warning mb-3">
-                            <i class="fas fa-file-invoice me-2"></i>Cheque
-                        </h6>
-                        <div class="card border-warning">
-                            <div class="card-body py-3 text-center">
-                                <strong class="d-block text-muted small">Payable to</strong>
-                                <span class="text-warning fw-bold h6">Veg Galore Africa</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Cards -->
-                    <div class="payment-method-item">
-                        <h6 class="text-info mb-3">
-                            <i class="fas fa-credit-card me-2"></i>Credit/Debit Cards
-                        </h6>
-                        <div class="card border-info">
-                            <div class="card-body py-3 text-center">
-                                <div class="mb-2">
-                                    <i class="fab fa-cc-visa text-primary me-2 fa-2x"></i>
-                                    <i class="fab fa-cc-mastercard text-danger me-2 fa-2x"></i>
-                                    <i class="fab fa-cc-amex text-success fa-2x"></i>
+                    <div class="card-body">
+                        <div class="order-summary-section">
+                            {% for item in cart_items %}
+                            <div class="order-item">
+                                {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="order-item-image">
+                                {% else %}
+                                <div class="order-item-image d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-image" style="font-size: 1.5rem; color: var(--medium-gray);"></i>
                                 </div>
-                                <p class="mb-0 text-muted small">
-                                    Secure online payment processing
-                                </p>
+                                {% endif %}
+                                <div class="order-item-info">
+                                    <p class="order-item-name">{{ item.product.name }}</p>
+                                    <p class="order-item-details">
+                                        <small>{{ item.quantity }} × KES {{ item.product.price }}</small>
+                                        {% if item.product.variety %}
+                                        <small>{{ item.product.variety }}</small>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="order-item-price">KES {{ item.total_price }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="order-summary-totals">
+                            <div class="summary-row">
+                                <span class="summary-row-label">Subtotal:</span>
+                                <span class="summary-row-value">KES {{ subtotal|floatformat:2 }}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-row-label">Shipping:</span>
+                                <span class="summary-row-value">KES {{ shipping_cost|floatformat:2 }}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span class="summary-row-label">Tax (14%):</span>
+                                <span class="summary-row-value">KES {{ tax|floatformat:2 }}</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span class="summary-row-label">Total Amount:</span>
+                                <span class="summary-row-value">KES {{ total_amount|floatformat:2 }}</span>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            
-            <!-- Support -->
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <h6><i class="fas fa-headset me-2"></i>Need Help?</h6>
-                    <p class="small text-muted mb-3">Our team is here to assist you with your order</p>
-                    
-                    <div class="d-flex align-items-center mb-2">
-                        <i class="fas fa-phone text-primary me-2"></i>
-                        <div>
-                            <strong>Phone</strong>
-                            <div>+254 706 178 795</div>
+
+                <!-- Payment Details Card with updated bank details -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-university"></i>
+                        <h3>Payment Details</h3>
+                    </div>
+                    <div class="card-body">
+                        <!-- M-Pesa -->
+                        <div class="payment-method-card" data-method="mpesa">
+                            <div class="payment-method-title">
+                                <i class="fas fa-mobile-alt" style="color: #16a34a;"></i> M-Pesa
+                            </div>
+                            <div class="payment-details-grid">
+                                <div class="payment-detail-item">
+                                    <span class="payment-detail-label">Paybill</span>
+                                    <span class="payment-detail-value">303030</span>
+                                </div>
+                                <div class="payment-detail-item">
+                                    <span class="payment-detail-label">Account</span>
+                                    <span class="payment-detail-value">3374#</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bank Transfer - Updated with both banks -->
+                        <div class="payment-method-card" data-method="bank_transfer">
+                            <div class="payment-method-title">
+                                <i class="fas fa-university" style="color: #0ea5e9;"></i> Bank Transfer
+                            </div>
+                            <div style="background: var(--light-gray); border-radius: 6px; padding: 0.75rem;">
+                                <div style="margin-bottom: 0.5rem;">
+                                    <span class="payment-detail-label">Account Name</span>
+                                    <p style="margin: 0; font-weight: 700; color: var(--primary-green);">Veg Galore Africa</p>
+                                </div>
+                                <div class="payment-details-grid">
+                                    <div>
+                                        <span class="payment-detail-label">ABSA</span>
+                                        <p style="margin: 0; font-weight: 600; color: var(--text-dark);">2046585138</p>
+                                    </div>
+                                    <div>
+                                        <span class="payment-detail-label">NCBA</span>
+                                        <p style="margin: 0; font-weight: 600; color: var(--text-dark);">5305300011</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pesalink -->
+                        <div class="payment-method-card" data-method="pesalink">
+                            <div class="payment-method-title">
+                                <i class="fas fa-exchange-alt" style="color: #0ea5e9;"></i> Pesalink
+                            </div>
+                            <div style="background: var(--light-gray); border-radius: 6px; padding: 0.75rem;">
+                                <div style="margin-bottom: 0.5rem;">
+                                    <span class="payment-detail-label">Account Name</span>
+                                    <p style="margin: 0; font-weight: 700; color: var(--primary-green);">Veg Galore Africa</p>
+                                </div>
+                                <div class="payment-details-grid">
+                                    <div>
+                                        <span class="payment-detail-label">ABSA</span>
+                                        <p style="margin: 0; font-weight: 600; color: var(--text-dark);">2046585138</p>
+                                    </div>
+                                    <div>
+                                        <span class="payment-detail-label">NCBA</span>
+                                        <p style="margin: 0; font-weight: 600; color: var(--text-dark);">5305300011</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cheque -->
+                        <div class="payment-method-card" data-method="cheque">
+                            <div class="payment-method-title">
+                                <i class="fas fa-file-invoice" style="color: #ea8000;"></i> Cheque
+                            </div>
+                            <div style="background: var(--light-gray); border-radius: 6px; padding: 0.75rem; text-align: center;">
+                                <span class="payment-detail-label">Payable to</span>
+                                <p style="margin: 0; font-weight: 700; color: var(--primary-green);">Veg Galore Africa</p>
+                            </div>
+                        </div>
+
+                        <!-- Credit/Debit Cards -->
+                        <div class="payment-method-card" data-method="card">
+                            <div class="payment-method-title">
+                                <i class="fas fa-credit-card" style="color: #0ea5e9;"></i> Credit/Debit Cards
+                            </div>
+                            <div style="background: var(--light-gray); border-radius: 6px; padding: 0.75rem; text-align: center;">
+                                <div class="payment-card-icons">
+                                    <i class="fab fa-cc-visa" style="color: #1434cb;"></i>
+                                    <i class="fab fa-cc-mastercard" style="color: #eb001b;"></i>
+                                    <i class="fab fa-cc-amex" style="color: #006fcf;"></i>
+                                </div>
+                                <p style="font-size: 0.75rem; color: var(--dark-gray); margin: 0.5rem 0 0 0;">Secure online payment</p>
+                            </div>
                         </div>
                     </div>
-                    
-                    <div class="d-flex align-items-center mb-2">
-                        <i class="fas fa-envelope text-primary me-2"></i>
-                        <div>
-                            <strong>Email</strong>
-                            <div>info@veggaloreafrica.com</div>
-                        </div>
+                </div>
+
+                <!-- Support Section with updated contact -->
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-headset"></i>
+                        <h3>Need Help?</h3>
                     </div>
-                    
-                    <div class="d-flex align-items-center mb-2">
-                        <i class="fas fa-globe text-primary me-2"></i>
-                        <div>
-                            <strong>Website</strong>
-                            <div>www.veggaloreafrica.com</div>
-                        </div>
-                    </div>
-                    
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-clock text-primary me-2"></i>
-                        <div>
-                            <strong>Support Hours</strong>
-                            <div>24/7 Customer Support</div>
+                    <div class="card-body">
+                        <div class="support-section" style="background: transparent; padding: 0;">
+                            <div class="support-item">
+                                <div class="support-item-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div class="support-item-content">
+                                    <p class="support-item-title">Phone</p>
+                                    <p class="support-item-text">0706178795</p>
+                                </div>
+                            </div>
+
+                            <div class="support-item">
+                                <div class="support-item-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="support-item-content">
+                                    <p class="support-item-title">Email</p>
+                                    <p class="support-item-text">info@veggaloreafrica.com</p>
+                                </div>
+                            </div>
+
+                            <div class="support-item">
+                                <div class="support-item-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="support-item-content">
+                                    <p class="support-item-title">Location</p>
+                                    <p class="support-item-text">Nyathuna along, Wangige-Ngecha Road</p>
+                                </div>
+                            </div>
+
+                            <div class="support-item">
+                                <div class="support-item-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="support-item-content">
+                                    <p class="support-item-title">Support Hours</p>
+                                    <p class="support-item-text">24/7 Customer Support</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -360,89 +1359,46 @@
 </div>
 
 <!-- Terms Modal -->
-<div class="modal fade" id="termsModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Terms and Conditions</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <h6>1. Order Acceptance</h6>
-                <p>Your order is subject to acceptance by Veg Galore Africa. We reserve the right to refuse service to anyone for any reason at any time.</p>
-                
-                <h6>2. Payment Terms</h6>
-                <p>Credit customers must settle invoices within agreed payment terms. Orders will be restricted for accounts exceeding payment terms until outstanding balances are cleared.</p>
-                
-                <h6>3. Delivery</h6>
-                <p>Delivery within 24-48 hours for Nairobi areas. Outside Nairobi may take 3-5 business days.</p>
-                
-                <h6>4. Quality Guarantee</h6>
-                <p>We guarantee the freshness and quality of all our products. Contact us within 24 hours for any quality issues.</p>
-                
-                <h6>5. Payment Methods</h6>
-                <p>We accept M-Pesa, Bank Transfer, Cheques, Credit/Debit Cards. Cash on Delivery available for non-credit customers in Nairobi.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
+<div class="modal" id="termsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5>Terms and Conditions</h5>
+            <button class="modal-close" onclick="closeTermsModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <h6>1. Order Acceptance</h6>
+            <p>Your order is subject to acceptance by Veg Galore Africa. We reserve the right to refuse service to anyone for any reason at any time.</p>
+            
+            <h6>2. Payment Terms</h6>
+            <p>Credit customers must settle invoices within agreed payment terms. Orders will be restricted for accounts exceeding payment terms until outstanding balances are cleared.</p>
+            
+            <h6>3. Delivery</h6>
+            <p>Delivery within 24-48 hours for Nairobi areas. Outside Nairobi may take 3-5 business days. Customers are responsible for providing accurate delivery addresses.</p>
+            
+            <h6>4. Quality Guarantee</h6>
+            <p>We guarantee the freshness and quality of all our products. Contact us within 24 hours for any quality issues. Issues reported after 24 hours cannot be rectified.</p>
+            
+            <h6>5. Payment Methods</h6>
+            <p>We accept M-Pesa (Paybill 303030, Account 3374#), Bank Transfers (ABSA: 2046585138, NCBA: 5305300011), Pesalink, Cheques, Credit/Debit Cards, and Cash on Delivery (Nairobi only).</p>
+
+            <h6>6. Return & Exchange Policy</h6>
+            <p>Returns must be reported within 24 hours of delivery. Refunds will be processed within 5-7 business days.</p>
+
+            <h6>7. Liability Disclaimer</h6>
+            <p>Veg Galore Africa is not liable for delays caused by external factors such as weather, traffic, or public holidays.</p>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeTermsModal()">Close</button>
+            <button class="btn btn-primary" onclick="agreeToTerms()">I Agree</button>
         </div>
     </div>
 </div>
 
-<style>
-    .form-check-input:checked {
-        background-color: #82ae46;
-        border-color: #82ae46;
-    }
-    
-    .card-header {
-        background-color: #82ae46 !important;
-    }
-    
-    .btn-primary {
-        background-color: #82ae46;
-        border-color: #82ae46;
-    }
-    
-    .btn-primary:hover {
-        background-color: #6d953a;
-        border-color: #6d953a;
-    }
-    
-    .btn-primary:disabled {
-        background-color: #6c757d;
-        border-color: #6c757d;
-    }
-    
-    .payment-method-item {
-        border-bottom: 1px solid #e9ecef;
-        padding-bottom: 1.5rem;
-    }
-    
-    .payment-method-item:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-    }
-    
-    .card.border-success,
-    .card.border-primary,
-    .card.border-warning,
-    .card.border-info {
-        transition: transform 0.2s ease;
-    }
-    
-    .card.border-success:hover,
-    .card.border-primary:hover,
-    .card.border-warning:hover,
-    .card.border-info:hover {
-        transform: translateY(-2px);
-    }
-</style>
-
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Toggle billing address
+        // Toggle billing address visibility
         const sameBillingCheckbox = document.getElementById('sameBillingAddress');
         const billingAddressGroup = document.getElementById('billingAddressGroup');
         
@@ -455,135 +1411,139 @@
             }
         });
 
+        // Payment method card highlighting
+        const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+        const paymentCards = document.querySelectorAll('.payment-method-card');
+
+        function updatePaymentCardDisplay() {
+            const selectedMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            paymentCards.forEach(card => {
+                if (card.dataset.method === selectedMethod) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        }
+
+        paymentRadios.forEach(radio => {
+            radio.addEventListener('change', updatePaymentCardDisplay);
+        });
+
+        updatePaymentCardDisplay();
+
         // Form validation
         const checkoutForm = document.getElementById('checkoutForm');
-        
         checkoutForm.addEventListener('submit', function(e) {
-            const phone = document.getElementById('phone').value;
-            const address = document.getElementById('shippingAddress').value;
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('shippingAddress').value.trim();
             const terms = document.getElementById('terms').checked;
             const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
-            
+
+            // Name validation
+            if (firstName.length < 2) {
+                e.preventDefault();
+                showToast('Please enter a valid first name', 'error');
+                return false;
+            }
+
+            if (lastName.length < 2) {
+                e.preventDefault();
+                showToast('Please enter a valid last name', 'error');
+                return false;
+            }
+
+            // Email validation
+            if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                e.preventDefault();
+                showToast('Please enter a valid email address', 'error');
+                return false;
+            }
+
             // Phone validation
             if (!phone.match(/^(\+254|0)[1-9]\d{8}$/)) {
                 e.preventDefault();
-                showToast('Please enter a valid Kenyan phone number (format: +254XXX or 07XXX)', 'error');
+                showToast('Please enter a valid Kenyan phone number', 'error');
                 return false;
             }
-            
+
             // Address validation
-            if (address.trim().length < 10) {
+            if (address.length < 10) {
                 e.preventDefault();
                 showToast('Please enter a complete shipping address', 'error');
                 return false;
             }
-            
+
             // Terms validation
             if (!terms) {
                 e.preventDefault();
                 showToast('Please agree to the terms and conditions', 'error');
                 return false;
             }
-            
+
             // Payment method confirmation
-            if (paymentMethod === 'bank_transfer') {
-                if (!confirm('For bank transfers, please use your order number as reference. Continue?')) {
+            if (paymentMethod === 'bank_transfer' || paymentMethod === 'pesalink') {
+                if (!confirm('For bank transfers/Pesalink, please use your order number as reference. Continue?')) {
                     e.preventDefault();
                     return false;
                 }
-            }
-            
-            if (paymentMethod === 'cheque') {
+            } else if (paymentMethod === 'cheque') {
                 if (!confirm('For cheque payments, ensure it\'s payable to "Veg Galore Africa". Continue?')) {
                     e.preventDefault();
                     return false;
                 }
             }
-            
+
             return true;
         });
+    });
 
-        // Auto-fill address from user profile if available
-        function autoFillAddress() {
-            // This would typically fetch from user profile
-            // For now, it's a placeholder for future implementation
-            const userAddress = "{{ user.profile.address|default:'' }}";
-            if (userAddress) {
-                document.getElementById('shippingAddress').value = userAddress;
+    // Toast notification
+    function showToast(message, type = 'success') {
+        const existingToasts = document.querySelectorAll('.custom-toast');
+        existingToasts.forEach(toast => toast.remove());
+
+        const toast = document.createElement('div');
+        toast.className = 'custom-toast';
+        toast.innerHTML = `
+            <div class="toast-body ${type}">
+                <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+                <span>${message}</span>
+                <button class="toast-close" onclick="this.parentElement.parentElement.remove()">×</button>
+            </div>
+        `;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.remove();
             }
+        }, 4000);
+    }
+
+    // Terms Modal Functions
+    function openTermsModal() {
+        document.getElementById('termsModal').classList.add('show');
+    }
+
+    function closeTermsModal() {
+        document.getElementById('termsModal').classList.remove('show');
+    }
+
+    function agreeToTerms() {
+        document.getElementById('terms').checked = true;
+        closeTermsModal();
+        showToast('You have agreed to the terms and conditions', 'success');
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('termsModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeTermsModal();
         }
-        
-        autoFillAddress();
-
-        // Toast notification function
-        function showToast(message, type = 'success') {
-            // Remove any existing toasts
-            const existingToasts = document.querySelectorAll('.custom-toast');
-            existingToasts.forEach(toast => toast.remove());
-            
-            const bgColor = type === 'success' ? '#28a745' : 
-                           type === 'error' ? '#dc3545' : 
-                           type === 'warning' ? '#ffc107' : '#17a2b8';
-            
-            const toast = document.createElement('div');
-            toast.className = 'custom-toast position-fixed';
-            toast.style.cssText = 'bottom: 20px; right: 20px; z-index: 9999;';
-            
-            toast.innerHTML = `
-                <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
-                    <div class="toast-header text-white" style="background-color: ${bgColor};">
-                        <strong class="me-auto">${type.charAt(0).toUpperCase() + type.slice(1)}</strong>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
-                    </div>
-                    <div class="toast-body">
-                        ${message}
-                    </div>
-                </div>
-            `;
-            
-            document.body.appendChild(toast);
-            
-            // Auto remove after 5 seconds
-            setTimeout(function() {
-                toast.remove();
-            }, 5000);
-            
-            // Add close button functionality
-            const closeBtn = toast.querySelector('.btn-close');
-            closeBtn.addEventListener('click', function() {
-                toast.remove();
-            });
-        }
-
-        // Add hover effects to payment method cards
-        const paymentCards = document.querySelectorAll('.card.border-success, .card.border-primary, .card.border-warning, .card.border-info');
-        paymentCards.forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                this.style.transform = 'translateY(-2px)';
-                this.style.boxShadow = '0 4px 8px rgba(0,0,0,0.1)';
-            });
-            
-            card.addEventListener('mouseleave', function() {
-                this.style.transform = 'translateY(0)';
-                this.style.boxShadow = 'none';
-            });
-        });
-
-        // Update payment method selection visual feedback
-        const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
-        paymentRadios.forEach(radio => {
-            radio.addEventListener('change', function() {
-                // Remove all active classes
-                document.querySelectorAll('.payment-method-item').forEach(item => {
-                    item.classList.remove('active-method');
-                });
-                
-                // Add active class to selected method
-                const method = this.value;
-                const methodItem = document.querySelector(`#${method}`).closest('.form-check').parentElement;
-                methodItem.classList.add('active-method');
-            });
-        });
     });
 </script>
 {% endblock %}

@@ -1,0 +1,146 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}QuickBooks Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header">
+            <h4><i class="fas fa-file-invoice"></i> QuickBooks Dashboard</h4>
+        </div>
+        <div class="card-body">
+            <!-- Status -->
+            <div class="alert {% if is_connected %}alert-success{% else %}alert-danger{% endif %}">
+                <i class="fas fa-{% if is_connected %}check-circle{% else %}exclamation-triangle{% endif %}"></i>
+                Status: {% if is_connected %}Connected ✅{% else %}Not Connected{% endif %}
+                {% if not is_connected %}
+                    <a href="{% url 'quickbooks_sync:connect' %}" class="btn btn-sm btn-primary float-right">
+                        Connect Now
+                    </a>
+                {% endif %}
+            </div>
+            
+            <!-- Stats -->
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <h5>{{ total_invoices }}</h5>
+                            <small>Total Invoices</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <h5>{{ synced_orders }}</h5>
+                            <small>Orders Synced</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <h5>{{ pending_count }}</h5>
+                            <small>Pending Sync</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <h5>{{ total_orders }}</h5>
+                            <small>Total Orders</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="mt-4">
+                <form method="post" action="{% url 'quickbooks_sync:sync_all' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success" {% if not is_connected %}disabled{% endif %}>
+                        <i class="fas fa-sync"></i> Sync All Pending
+                    </button>
+                </form>
+                <a href="{% url 'quickbooks_sync:connect' %}" class="btn btn-primary">
+                    <i class="fas fa-link"></i> {% if is_connected %}Reconnect{% else %}Connect{% endif %}
+                </a>
+            </div>
+            
+            <!-- Pending Orders -->
+            <div class="mt-4">
+                <h5>Pending Orders ({{ pending_count }})</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in pending_orders %}
+                            <tr>
+                                <td>#{{ order.order_number }}</td>
+                                <td>{{ order.first_name }} {{ order.last_name }}</td>
+                                <td>KES {{ order.total_amount }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'quickbooks_sync:sync_order' order.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-primary">Sync Now</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">No pending orders</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Logs -->
+            <div class="mt-4">
+                <h5>Recent Logs</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Action</th>
+                                <th>Status</th>
+                                <th>Message</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in sync_logs %}
+                            <tr>
+                                <td>{% if log.order %}#{{ log.order.order_number }}{% else %}-{% endif %}</td>
+                                <td>{{ log.action }}</td>
+                                <td>
+                                    <span class="badge badge-{% if log.status == 'success' %}success{% else %}danger{% endif %}">
+                                        {{ log.status }}
+                                    </span>
+                                </td>
+                                <td>{{ log.message|truncatechars:50 }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center">No logs yet</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

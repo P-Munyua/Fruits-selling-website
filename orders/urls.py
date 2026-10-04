@@ -21,7 +21,7 @@ urlpatterns = [
     path('order-detail/<int:order_id>/', views.order_detail, name='order_detail'),
     path('invoice/<int:order_id>/pdf/', views.generate_invoice_pdf, name='generate_invoice_pdf'),
     path("orders/", views.order_management, name="order_management"),
-    path("orders/<int:order_id>/update/", views.update_order_status, name="update_order_status"),  # ✅ add this
+    path("orders/<int:order_id>/update/", views.update_order_status, name="update_order_status"),
     path('bulk-upload/', views.bulk_order_upload, name='bulk_upload'),
     path('bulk-upload/results/', views.bulk_upload_results, name='bulk_upload_results'),
     path('bulk-upload/template/', views.download_bulk_order_template, name='download_template'),
@@ -32,4 +32,5 @@ urlpatterns = [
     path('templates/create/', views.create_bulk_order_template, name='create_template'),
     path('templates/use/<int:template_id>/', views.use_bulk_order_template, name='use_template'),
     path('templates/', views.create_bulk_order_template, name='bulk_order_templates'),
+    
 ]
